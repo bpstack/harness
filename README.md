@@ -12,8 +12,8 @@ A reusable foundation for AI projects: rules, agents, templates, and commands.
 
 `sync-global` installs the harness on a machine, once: the subagents, the
 commands and the reference material, into the folders each tool reads — and it
-carries **guards** that fail the build rather than warn: leaked private names,
-unmanaged marker families, broken links.
+carries **guards** that fail the build rather than warn: leaked private names
+and broken links.
 
 After that, `/init-project` is what does the per-project work: it writes a
 repo's first `AGENTS.md`, the file every agent reads before touching anything.
