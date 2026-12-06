@@ -19,7 +19,7 @@ git-ignored `docs/reduction-PLAN.md` (section in brackets).
 | 4     | `sync-global` without its five notices and `temperature` (§ 4.1) — ✅ closed    | 2          |
 | 5     | `foundations` and the formatter trimmed (§ 4.5, § 4.3) — ✅ closed              | —          |
 | 6     | `/init-project`, `/propagate` and the `security` agent (§ 8, § 9.1) — ✅ closed | 3          |
-| 7     | `layer1.md`: § 9.3 indentation and the Node-only line (Paso 3) — ✅ closed      | 1–6        |
+| 7     | `layer1.md`: § 9.3 indentation, the Node-only line, rule 16 — ✅ closed         | 1–6        |
 | 8     | Layer 1 refreshed in every project (Paso 3, the sweep)                          | 7          |
 | 9     | README rewritten (§ 9.7), then these two files deleted                          | 1–8        |
 
@@ -82,8 +82,11 @@ after.
 
 ## Phase 7 — `layer1.md` ✅ closed
 
-`36b9d06`…`6c8456d`. The notes of rules 10 and 16 are indented under their rule,
+`36b9d06`…`a818230`. The notes of rules 10 and 16 are indented under their rule,
 and `## The environment` opens with a line limiting it to repos with Node code
 (`ADR-pending:environment-node-only`, revising ADR-030). The harness's own
 `AGENTS.md` block was copied by hand, and its reading list now counts three
-questions, not two.
+questions, not two. Added by the owner: rule 16 only reminds the developer to
+run `npx autoskills`; the lock, its `init-project` warning and its guide section
+are gone (`ADR-pending:skills-autoskills-only`, revising ADR-005 and part of
+ADR-008).

@@ -28,7 +28,7 @@ it and stop for the owner's go-ahead** before any `--apply` against a real repo.
 **The only session that commits on this branch.**
 
 Phase 7 was rehearsed on 18 `git clone --local` copies: `propagate --apply` gave
-+7 −3 in 16 of them, the new block and nothing else; the other two are the two
++9 −10 in 16 of them, the new block and nothing else; the other two are the two
 the baseline already had to update, and carry that refresh as well.
 
 🔴 **Nothing is installed on any machine until the reduction ends.** Phase 6
@@ -78,11 +78,11 @@ deleted.
 
 ## Waiting on the owner
 
-- **Nine ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
+- **Ten ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
   `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
   `english-marks-only`, `no-temperature`, `no-permission-notice`,
-  `no-context7-notice`, `no-areas-question` and `environment-node-only`. Only
-  the owner accepts them.
+  `no-context7-notice`, `no-areas-question`, `environment-node-only` and
+  `skills-autoskills-only`. Only the owner accepts them.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
