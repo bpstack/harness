@@ -23,13 +23,13 @@ the merge into `main`**, in a commit of their own.
 
 ## ⚠️ Start here
 
-**Session A — the repo: phase 7.** `layer1.md` (ROADMAP). Before it, the two § 9
-fixes the plan accepted and no ROADMAP row holds: `gitignore.md` (§ 9.4: the
-sentence said twice, the three-part header) and `templates/README.md` (§ 9.5:
-the false «updated by the harness»); § 10.3 puts them before `layer1.md`. Ask
-the owner whether they open phase 7 or go on their own. Measure first, propose
-file by file and **stop for the owner's go-ahead** before editing. **The only
-session that commits on this branch.**
+**Next: phase 7, `layer1.md`** (ROADMAP). Measure first, propose file by file
+and **stop for the owner's go-ahead** before editing. **The only session that
+commits on this branch.**
+
+The § 9 fixes that § 10.3 puts before `layer1.md` are all done, in phase 5:
+`gitignore.md` (`78fef38`), `templates/README.md` (`b8cc9ba`) and `tester`
+(`f31a793`).
 
 🔴 **Nothing is installed on any machine until the reduction ends.** Phase 6
 changes again what `sync-global` installs, so installing now means installing
@@ -38,7 +38,7 @@ twice. Until then `sync-global` runs only with `--dest` in a scratch folder, and
 What is installed today is behind but harmless: two report notes the code no
 longer prints, and a `temperature` neither tool applies. `sync:check` reports it
 drifted until the install. Besides, `sync-global` reads the working tree, so a
-deploy while session A has files half edited would ship them half edited.
+deploy while a session has files half edited would ship them half edited.
 
 ## The finished branches
 
