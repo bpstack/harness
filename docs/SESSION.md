@@ -56,6 +56,13 @@ deleted.
 ## Waiting on a decision
 
 - **ADR-040** is `🔶 proposed`: only the owner moves it to accepted.
+- **New ADRs go to `docs/DECISIONS-pending.md`, not to `DECISIONS.md`.** Two
+  branches write decisions at once, so each entry carries a name
+  (`ADR-pending:<slug>`) instead of a number, and so does every place that cites
+  it. **Before the merge into `main`:** give each one the next free number, move
+  it to `DECISIONS.md`, fix what `git grep ADR-pending` finds, and delete the
+  file. Holds one entry today, from `refactor/reduce-foundations`:
+  `ADR-pending:pnpm-short-form`, `🔶 proposed`.
 - **The push.** CI runs only on pushes to `main` and on pull requests: this
   branch is not verified by CI until a PR is open.
 
