@@ -74,3 +74,20 @@ citation uses that name and is updated when the number is given:
   `config/plugin/agent.ts` stores it and `session/model-request.ts` reads only
   `agent.system`. The field tuned nothing, and its warning took 4 of the 9 lines
   of «What does not travel» on every install.
+
+## ADR-pending:no-permission-notice — `sync-global` no longer checks opencode's permission for `reference/`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `opencodePermission` is deleted from `bin/sync-global.mjs`, with
+  its V1 and V2 branches and its tests. The installer no longer reads the
+  `external_directory` rules of `opencode.json`. It still never writes tool
+  configuration, and the four subagents keep their own rule for
+  `~/.claude/reference/` (ADR-039). This revises ADR-021 and ADR-026 on the
+  warning only.
+- **Reason:** The V1 branches advised on a format this harness stopped writing
+  with ADR-039. In V2, with no rule for it, `external_directory` is allowed, so
+  the notice could only fire when the owner had put an `ask` or a `deny` on top
+  of it — a choice of theirs. The failure it prevented is loud, not silent: a
+  command running as `build` stops to ask, and a subagent without the sheet says
+  so in its header. Against that, it was about 100 lines of code and 180 of
+  tests, and on the main PC it never fired.

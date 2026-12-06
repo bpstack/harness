@@ -397,6 +397,9 @@
 - **Revised by:** ADR-039 — the subagents reach `reference/` through a rule in
   their own frontmatter; the installer's warning now covers the commands, which
   still depend on `opencode.json`.
+- **Revised by:** ADR-pending:no-permission-notice — the installer no longer
+  checks opencode's `external_directory` rule. It still never writes tool
+  configuration.
 - **Date:** 2026-09-15
 - **Decision:** The global installer writes only into the folders it creates:
   `~/.claude/{agents,commands,reference}` and
@@ -509,6 +512,8 @@
 - **Revised by:** ADR-039 — in opencode the subagents are an allow-list of
   everything, not only of the shell, and each carries its own rule for
   `reference/`. Opencode V1 is no longer written.
+- **Revised by:** ADR-pending:no-permission-notice — the installer no longer
+  warns about the `reference/` rule; the subagents carry their own.
 - **Date:** 2026-09-17
 - **Decision:** The harness serves **both Claude Code and opencode**; it does
   not choose one. Commands are generated in two dialects from one source so the
