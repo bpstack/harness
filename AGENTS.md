@@ -99,6 +99,10 @@ travels as the consequence written into the rule itself.
 
 ## The environment
 
+**Only in a repo with Node code**: a `package.json` at the root or in a
+subproject. Without one this section does not apply, and needs no declared
+exception.
+
 9. **An agent session has no Node auto-switch.** The hook lives in the shell
    profile and a non-interactive session never loads it: the session runs on
    whatever Node it **inherited when it was launched**, and `cd` into another
