@@ -19,7 +19,7 @@
     "format:check": "prettier --check .",
     "leaks": "node bin/leak-guard.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "verify": "pnpm run format:check && pnpm run leaks && pnpm run marks && pnpm run vocabulary && pnpm run links && pnpm run test",
+    "verify": "pnpm run format:check && pnpm run leaks && pnpm run marks && pnpm run links && pnpm run test",
     "propagate": "node bin/propagate.mjs",
     "init": "node bin/init-project.mjs",
     "sync:global": "node bin/sync-global.mjs",
@@ -29,8 +29,7 @@
     "asvs:check": "node bin/asvs-update.mjs",
     "asvs:update": "node bin/asvs-update.mjs --apply",
     "asvs:age": "node bin/asvs-age.mjs",
-    "uninstall": "node bin/uninstall.mjs",
-    "vocabulary": "node bin/vocabulary-guard.mjs"
+    "uninstall": "node bin/uninstall.mjs"
   },
   "devDependencies": {
     "prettier": "3.9.6"

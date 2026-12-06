@@ -131,7 +131,7 @@ export function scanText(text, names = []) {
   return found;
 }
 
-export function walk(dir, out = []) {
+function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = join(dir, entry);
