@@ -7,6 +7,8 @@ import {
   violation,
   plan,
   planRemoval,
+  planRemovals,
+  REMOVE,
   summarize,
   renderBlock,
   UPDATE,
@@ -301,4 +303,106 @@ test('a stack layer 2 block is removed, and the text around it stays', () => {
     removed: false,
     violation: null,
   });
+});
+
+// ── --remove: the block out, the rest kept ───────────────────────────────────
+
+const PROJECT = [
+  '# A project',
+  '',
+  'Mine, above.',
+  '',
+  '<!-- layer1:start · x -->',
+  'the harness wrote this',
+  '<!-- layer1:end -->',
+  '',
+  'Mine, below.',
+  '',
+].join('\n');
+const removing = (text) => planRemovals([{ path: 'AGENTS.md', text }])[0];
+
+// 🔴 The whole promise of the marks, read backwards: removing a block is easier
+// than writing one, because writing has to decide where it goes and removing
+// only has to read two comments.
+test('--remove: the block goes and everything outside it stays', () => {
+  const r = removing(PROJECT);
+  assert.equal(r.violation, null);
+  assert.equal(r.action, REMOVE);
+  assert.doesNotMatch(r.next, /layer1:|the harness wrote this/);
+  for (const line of ['# A project', 'Mine, above.', 'Mine, below.']) {
+    assert.ok(r.next.includes(line), `${line} was lost`);
+  }
+});
+
+// The seam closes, and only the seam: a block sat between blank lines, so
+// removing it must not leave two where the project had one.
+test('--remove: the seam is closed without touching spacing elsewhere', () => {
+  const { next } = removing(PROJECT);
+  assert.doesNotMatch(next, /\n\n\n/, 'a double blank line was left behind');
+  assert.match(next, /Mine, above\.\n\nMine, below\./);
+});
+
+test('--remove: a file with no block of ours is clean, not rewritten', () => {
+  const plain = '# Theirs\n\nnothing of ours\n';
+  const r = removing(plain);
+  assert.equal(r.action, SKIP);
+  assert.equal(r.next, plain, 'a clean file was rewritten');
+  assert.equal(r.violation, null);
+});
+
+// 🔴 Same refusal as an update, and for the same reason: the span cannot be
+// read one way only, so guessing would delete the project's prose.
+test('--remove: marks that do not pair are refused, not stripped', () => {
+  const broken = '# X\n\n<!-- layer1:start · x -->\nhalf a block\n\nMine.\n';
+  const r = removing(broken);
+  assert.match(r.violation.reason, /unmatched 'layer1' opener/);
+  assert.equal(r.next, broken);
+
+  const twice =
+    '<!-- layer1:start · x -->\na\n<!-- layer1:end -->\nmine\n' +
+    '<!-- layer1:start · x -->\nb\n<!-- layer1:end -->\n';
+  assert.ok(removing(twice).violation, 'two blocks were stripped anyway');
+});
+
+// The round trip, which is the only claim that matters: what a project had
+// before the harness touched it is what it has after the harness is removed.
+test('🔴 propagate then --remove gives back what was outside the marks', () => {
+  const original = '# Theirs\n\nOne line of theirs.\n\nAnd another.\n';
+  const [grafted] = plan([{ path: 'a.md', text: original }], 'layer1', 'BLOCK');
+  assert.ok(grafted.next.includes('BLOCK'), 'nothing was grafted');
+  assert.equal(removing(grafted.next).next, original);
+});
+
+// 🔴 The check that runs on the real file before writing: a removal that took
+// text from outside the block is caught, not written.
+test('🔴 a removal that changes text outside the block IS caught', () => {
+  const judge = (after) => violation(PROJECT, after, REMOVE, 'layer1');
+  assert.equal(judge(removing(PROJECT).next), null);
+  // The block went, and "Mine, below." went with it.
+  assert.ok(judge('# A project\n\nMine, above.\n'), 'lost text was not seen');
+});
+
+// 🔴 Measured on this harness's own AGENTS.md: a file can carry another
+// family's block too. --remove takes layer 1 and leaves the other where it was
+// — and the check must not mistake the one left for text that moved.
+test('🔴 --remove takes layer 1 and leaves another block in place', () => {
+  const both = [
+    '# X',
+    '',
+    '<!-- layer1:start · a -->',
+    'ours',
+    '<!-- layer1:end -->',
+    '',
+    'mine',
+    '',
+    '<!-- layer2:start · a -->',
+    'stack',
+    '<!-- layer2:end -->',
+    '',
+  ].join('\n');
+  const r = removing(both);
+  assert.equal(r.violation, null, 'the block left was taken for a change');
+  assert.equal(r.action, REMOVE);
+  assert.doesNotMatch(r.next, /layer1:|ours/);
+  assert.match(r.next, /mine[^]*layer2:start[^]*stack/);
 });

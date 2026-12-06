@@ -3,6 +3,7 @@
 //
 //   node bin/propagate.mjs ../a-project ../another
 //   node bin/propagate.mjs --apply ../a-project
+//   node bin/propagate.mjs --remove [--apply] ../a-project
 //
 // **Dry-run by default**, and here with more reason than usual: it touches
 // files in N repos at once. Nothing is written without `--apply`.
@@ -22,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import {
   plan,
   planRemoval,
+  planRemovals,
   summarize,
   UPDATE,
   GRAFT,
@@ -39,8 +41,9 @@ const TARGET = 'AGENTS.md';
 
 export function parseArgs(argv) {
   const apply = argv.includes('--apply');
+  const remove = argv.includes('--remove');
   const paths = argv.filter((a) => !a.startsWith('--'));
-  return { apply, paths };
+  return { apply, remove, paths };
 }
 
 function layer1Body() {
@@ -66,7 +69,9 @@ function servingOf(dir) {
   return servesRepo({ manager });
 }
 
-function collect(paths) {
+// `anyManager`: for `--remove`, a repo that moved to another manager must
+// still be able to take the harness out.
+function collect(paths, { anyManager = false } = {}) {
   const files = [];
   const missing = [];
   const absent = [];
@@ -92,7 +97,7 @@ function collect(paths) {
       missing.push(dir);
       continue;
     }
-    const serving = servingOf(dir);
+    const serving = anyManager ? { serves: true } : servingOf(dir);
     if (!serving.serves) {
       skipped.push({ dir, manager: serving.manager });
       continue;
@@ -158,11 +163,84 @@ export function render(
   return lines.join('\n');
 }
 
+export function renderRemove(results, missing, { apply, absent, harness }) {
+  const lines = [];
+  for (const r of results) {
+    if (r.violation) {
+      lines.push(
+        `  REFUSED ${r.path}`,
+        r.violation.reason
+          ? `          ${r.violation.reason}. Nothing written: its marks cannot` +
+              ` be read one way only, and which one you meant is not this` +
+              ` tool's to guess.`
+          : '          removing the block would change text outside it. This' +
+              ' is the one thing this tool promises never to do, so it stops.',
+      );
+    } else if (r.action === SKIP) {
+      lines.push(`  none    ${r.path} carries no block of ours`);
+    } else {
+      const remain = r.next.split('\n').length - 1;
+      lines.push(
+        `  strip   ${r.path}`,
+        `          ${remain} lines remain, all of them yours`,
+      );
+    }
+  }
+  for (const m of missing)
+    lines.push(`  none    ${m} has no ${TARGET}: nothing of ours in it`);
+  for (const h of harness) lines.push(`  REFUSED ${h} is the harness itself`);
+  for (const a of absent)
+    lines.push(`  ✖ GONE   ${a} does not exist — check the path`);
+
+  lines.push(
+    '',
+    '🔴 AGENTS.md and CLAUDE.md are never deleted: only the layer 1 block',
+    '   leaves AGENTS.md. What remains was written by a person, and CLAUDE.md',
+    '   is what keeps it reaching every session — deleting it would also',
+    '   change how Claude Code loads AGENTS.md, which is not ours to decide.',
+  );
+  if (!apply)
+    lines.push('', 'Dry run. Nothing removed. Add --apply to remove.');
+  return lines.join('\n');
+}
+
 if (process.argv[1] && process.argv[1].endsWith('propagate.mjs')) {
-  const { apply, paths } = parseArgs(process.argv.slice(2));
+  const { apply, remove, paths } = parseArgs(process.argv.slice(2));
   if (!paths.length) {
-    console.log('usage: node bin/propagate.mjs [--apply] <repo> [repo...]');
+    console.log(
+      'usage: node bin/propagate.mjs [--apply] <repo> [repo...]\n' +
+        '       node bin/propagate.mjs --remove [--apply] <repo> [repo...]',
+    );
     process.exit(2);
+  }
+
+  // 🔴 Installing something you cannot remove turns a trial into a
+  // commitment. `--remove` is the inverse of this command: the layer 1 block
+  // leaves `AGENTS.md`, and everything outside it stays — checked on the real
+  // file before writing, as an update is.
+  if (remove) {
+    const { files, missing, absent, harness } = collect(paths, {
+      anyManager: true,
+    });
+    const results = planRemovals(files);
+    console.log(renderRemove(results, missing, { apply, absent, harness }));
+    if (apply) {
+      const written = [];
+      for (const r of results) {
+        if (r.violation || r.action === SKIP) continue;
+        writeFileSync(r.path, r.next, 'utf8');
+        written.push(r.path);
+      }
+      console.log(
+        written.length
+          ? `\n${written.length} file(s) changed:\n` +
+              written.map((p) => `  · ${p}`).join('\n')
+          : '\nNothing to remove.',
+      );
+    }
+    const failed =
+      results.some((r) => r.violation) || absent.length || harness.length;
+    process.exit(failed ? 1 : 0);
   }
 
   const { files, missing, absent, skipped, harness } = collect(paths);

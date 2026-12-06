@@ -173,3 +173,40 @@ test('a repo without AGENTS.md is pointed at /init-project', () => {
   const dir = mkdtempSync(join(tmpdir(), 'prop-'));
   assert.match(call(CLI, [dir]), /not harnessed, use \/init-project/);
 });
+
+// ── --remove ──────────────────────────────────────────────────────────────────
+
+// Neither file is deleted: only the layer 1 block leaves AGENTS.md. The
+// one-line CLAUDE.md stays, so Claude Code keeps reading what remains.
+test('🔴 --remove: a project keeps both AGENTS.md and CLAUDE.md', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'prop-rm-'));
+  const agents = join(dir, 'AGENTS.md');
+  const pointer = join(dir, 'CLAUDE.md');
+  writeFileSync(
+    agents,
+    '# X\n\n<!-- layer1:start · a -->\nours\n<!-- layer1:end -->\n',
+  );
+  writeFileSync(pointer, '@AGENTS.md\n');
+
+  call(CLI, ['--remove', '--apply', dir]);
+  assert.equal(readFileSync(agents, 'utf8'), '# X\n');
+  assert.equal(readFileSync(pointer, 'utf8'), '@AGENTS.md\n');
+});
+
+// A repo that moved to another manager is skipped by an update, but taking
+// the harness out of it must still work.
+test('--remove reaches a repo on another package manager', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'prop-rm-'));
+  writeFileSync(join(dir, 'package-lock.json'), '{}\n');
+  writeFileSync(
+    join(dir, 'AGENTS.md'),
+    '# X\n\n<!-- layer1:start · a -->\nours\n<!-- layer1:end -->\n',
+  );
+  assert.match(call(CLI, [dir]), /SKIP/);
+  call(CLI, ['--remove', '--apply', dir]);
+  assert.equal(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), '# X\n');
+});
+
+test('🔴 --remove refuses the harness itself', () => {
+  assert.match(call(CLI, ['--remove', REPO]), /is the harness itself/);
+});
