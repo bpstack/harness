@@ -317,42 +317,10 @@ test('🔴 content outside git is flagged as publishing, before any migration', 
   assert.match(out, /split it in two/);
 });
 
-// 🔴 Rule 21 wants `skills-lock.json` committed, and this script never writes
-// it — so it never reaches the block that checks what is written. Measured on a
-// real repo on 2026-09-08: `.claude/` and `.agents/` were ignored, correctly,
-// and the lock was ignored too, which is the rule exactly backwards. Nothing
-// said so.
-test('🔴 a repo that hides skills-lock.json is told, before the file exists', () => {
-  const dir = repo();
-  writeFileSync(
-    join(dir, '.gitignore'),
-    '.claude/\n.agents/\nskills-lock.json\n',
-  );
-  // The lock is deliberately NOT created: the warning has to land before the
-  // owner runs autoskills, so the pattern goes first and the lock is born
-  // versioned instead of being rescued afterwards.
-  assert.equal(existsSync(join(dir, 'skills-lock.json')), false);
-  const out = run(dir);
-  assert.match(out, /rule 16 wants `skills-lock\.json` committed/);
-  assert.match(out, /^ {2}· skills-lock\.json — \.gitignore:3$/m);
-  // The two that are correctly ignored are named as such, not denounced.
-  assert.doesNotMatch(out, /rule 16[\s\S]*`\.agents\/` — /);
-});
-
-// 📐 The objection that kept this unwritten was that an unconditional warning
-// would be noise in every project without skills. It is not unconditional: a
-// pattern exists only because someone wrote it, so a project with no skills
-// hears nothing. This is that half.
-test('a repo with no pattern hiding the lock hears nothing about rule 16', () => {
-  const dir = repo();
-  writeFileSync(join(dir, '.gitignore'), '.claude/\n.agents/\nnode_modules/\n');
-  assert.doesNotMatch(run(dir), /rule 21/);
-});
-
 // 🔴 Until 2026-09-09 an existing `AGENTS.md` made the command exit 1 before
 // doing anything at all. Protecting that file was right; skipping the
-// foundations report, the pointer, the decisions document and the skills check
-// along with it was not, and nothing said so because nothing tested it. These
+// foundations report, the pointer and the decisions document along with it
+// was not, and nothing said so because nothing tested it. These
 // four cover the path the refusal used to occupy.
 const withAgents = (body) => {
   const dir = repo();

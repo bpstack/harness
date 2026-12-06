@@ -557,35 +557,6 @@ ${guideLine('claude-migration.md')}`);
     );
   }
 
-  // 🔴 `skills-lock.json` is asked about **separately**, because this script
-  // does not write it and so it never reaches the block above — while rule 16
-  // requires it committed all the same.
-  //
-  // 📐 And the objection that kept this unwritten turns out to be wrong. It was
-  // "an unconditional warning would be noise in every project that has no
-  // skills", which assumed we had to detect whether skills are used. We do not:
-  // we ask whether **something is actively hiding the lock**, and a pattern only
-  // exists because a person wrote it. A project with no skills has no such
-  // pattern and hears nothing. **The check is noise-free by construction.**
-  //
-  // Measured on a real repo on 2026-09-08: `.claude/` and `.agents/` were
-  // ignored — correct — and `skills-lock.json` was ignored too, which is rule 16
-  // exactly backwards. Nothing said so, and the lock is the one of the three
-  // that has to travel: the other two rebuild from it.
-  const lockIgnored = ignoredAmong(dir, [join(dir, 'skills-lock.json')]);
-  if (lockIgnored.length) {
-    const { source } = lockIgnored[0];
-    console.log(
-      `\n🔴 rule 16 wants \`skills-lock.json\` committed, and this repo hides it:\n` +
-        `  · skills-lock.json — ${source.split(':').slice(0, 2).join(':')}\n` +
-        '  Skills rebuild **from that lock**, so ignoring it leaves every other\n' +
-        '  machine rebuilding something else, or nothing. `.claude/` and\n' +
-        '  `.agents/` are the two that stay ignored. Removing the pattern is the\n' +
-        "  owner's call, and a declared exception is a legitimate answer.\n" +
-        guideLine('gitignore.md'),
-    );
-  }
-
   if (apply) {
     // 🔴 What was written is named **after** writing it. Until 2026-09-07 the
     // only difference between a dry run and an `--apply` was that the "nothing
