@@ -34,36 +34,34 @@ does not touch this repo.
 
 ## Phase 1 — `vocabulary-guard` ✅ closed
 
-Guard and its test deleted, `verify` without it. ADR-040 (proposed).
+Guard and its test deleted, `verify` without it. ADR-040.
 
 ## Phase 2 — `uninstall` → `--remove` ✅ closed
 
 `propagate --remove` and `sync:global --remove` replace `uninstall`, which is
-gone with its tests. `ADR-pending:remove-flag` (proposed).
+gone with its tests. `ADR-042`.
 
 ## Phase 5 — `foundations` and the formatter ✅ closed
 
 Done in `refactor/reduce-foundations`, merged here: the `pnpm`-without-`run`
-check gone (`ADR-pending:pnpm-short-form`), and the layer 1 block formatted
-without the destination's plugins (`5913465`).
+check gone (`ADR-041`), and the layer 1 block formatted without the
+destination's plugins (`5913465`).
 
 ## Phase 4 — `sync-global` and `temperature` ✅ closed
 
 Done in `refactor/reduce-sync-global`, merged here (`3705edc`). `temperature` is
-gone from the four agents and from `lib/dialects.mjs`
-(`ADR-pending:no-temperature`). `sync-global` lost its notices about the root
-`CLAUDE.md`, about opencode's `external_directory` rule, V1 and V2
-(`ADR-pending:no-permission-notice`), and about Context7
-(`ADR-pending:no-context7-notice`). `opencodeMemory` stays.
-`git diff --shortstat 6f5d30c 3e9af6a`: 480 lines out, 77 in; `sync-global` from
-830 to 667.
+gone from the four agents and from `lib/dialects.mjs` (`ADR-044`). `sync-global`
+lost its notices about the root `CLAUDE.md`, about opencode's
+`external_directory` rule, V1 and V2 (`ADR-045`), and about Context7
+(`ADR-046`). `opencodeMemory` stays. `git diff --shortstat 6f5d30c 3e9af6a`: 480
+lines out, 77 in; `sync-global` from 830 to 667.
 
 ## Phase 3 — old marks, `layer2`, `marks-guard` ✅ closed
 
 Only English `layer1` marks are read; the `layer2` pass and `marks-guard` are
 gone, and this repo's own `layer2` block was taken out by hand
-(`b0e3ee8`…`f8edd84`). `ADR-pending:english-marks-only` (proposed). A dry
-`propagate` over the 18 projects gave the same output before and after.
+(`b0e3ee8`…`f8edd84`). `ADR-043`. A dry `propagate` over the 18 projects gave
+the same output before and after.
 
 **Left open from its list:** simplifying `readTextsIn`, done in phase 6.
 `tests/bin/sync-global.test.mjs` still names `reglas:inicio` (line 134) and a
@@ -74,23 +72,20 @@ that file.
 
 `9d7de3a`…`374cf53`. `/init-project` asks three questions at most and no longer
 asks for the `Areas:` list; `security` proposes it whole when it is missing
-(`ADR-pending:no-areas-question`). `/propagate` lost the language step and lists
-foundations with a dry `init-project`. `readTextsIn` is a plain workflow reader.
-`tester` needed nothing: `pnpm verify*` left it in phase 5 (`f31a793`). Dry
-`init-project` and `propagate` over 17 local clones: identical output before and
-after.
+(`ADR-047`). `/propagate` lost the language step and lists foundations with a
+dry `init-project`. `readTextsIn` is a plain workflow reader. `tester` needed
+nothing: `pnpm verify*` left it in phase 5 (`f31a793`). Dry `init-project` and
+`propagate` over 17 local clones: identical output before and after.
 
 ## Phase 7 — `layer1.md` ✅ closed
 
 `36b9d06`…`1d8e818`. The notes of rules 10 and 16 are indented under their rule,
 and `## The environment` opens with a line limiting it to repos with Node code
-(`ADR-pending:environment-node-only`, revising ADR-030). The harness's own
-`AGENTS.md` block was copied by hand, and its reading list now counts three
-questions, not two. Added by the owner: rule 16 says the developer runs
-`npx autoskills` and that `.claude/` and `.agents/` stay git-ignored; the lock,
-its `init-project` warning and its guide section are gone
-(`ADR-pending:skills-autoskills-only`, revising ADR-005 and the lock sentence of
-ADR-008).
+(`ADR-048`, revising ADR-030). The harness's own `AGENTS.md` block was copied by
+hand, and its reading list now counts three questions, not two. Added by the
+owner: rule 16 says the developer runs `npx autoskills` and that `.claude/` and
+`.agents/` stay git-ignored; the lock, its `init-project` warning and its guide
+section are gone (`ADR-049`, revising ADR-005 and the lock sentence of ADR-008).
 
 ## Phase 8 — the sweep ✅ closed
 
