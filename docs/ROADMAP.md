@@ -27,8 +27,8 @@ git-ignored `docs/reduction-PLAN.md` (section in brackets).
 mark families 3 trims. 4 after 2: both edit `sync-global`. 7 and 8 last among
 the code: the sweep writes into every project, so `layer1.md` changes once.
 
-**Off the order, per machine:** upgrading opencode (§ 6, unblocks ❓ 5–6) and
-Markdown formatting in the tools (§ 7.1, ❓ 1–4). Neither touches this repo.
+**Off the order, per machine:** upgrading opencode (§ 6, unblocks ❓ 5–6). It
+does not touch this repo.
 
 ---
 

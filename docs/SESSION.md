@@ -19,9 +19,9 @@ the merge into `main`**, in a commit of their own.
 | Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 6 closed |
 | Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)              |
 | Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below           |
-| Pending checks           | ❓ 1–6 at the top of the plan, and phase 4's, in «Blocked» below        |
+| Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below        |
 
-## ⚠️ Start here — two sessions, two kinds of work
+## ⚠️ Start here
 
 **Session A — the repo: phase 7.** `layer1.md` (ROADMAP). Before it, the two § 9
 fixes the plan accepted and no ROADMAP row holds: `gitignore.md` (§ 9.4: the
@@ -31,11 +31,6 @@ the owner whether they open phase 7 or go on their own. Measure first, propose
 file by file and **stop for the owner's go-ahead** before editing. **The only
 session that commits on this branch.**
 
-**Session B — the machines, no commits.** ❓ 1–4 (plan § 7, § 7.1): the Markdown
-formatting hooks. ❓ 3 is a read of the hooks reference; 1, 2 and 4 are measured
-on each machine. They are each machine's configuration and do not depend on
-installing the harness. ❓ 5–6 wait for the end (see «Blocked»).
-
 🔴 **Nothing is installed on any machine until the reduction ends.** Phase 6
 changes again what `sync-global` installs, so installing now means installing
 twice. Until then `sync-global` runs only with `--dest` in a scratch folder, and
@@ -44,11 +39,6 @@ What is installed today is behind but harmless: two report notes the code no
 longer prints, and a `temperature` neither tool applies. `sync:check` reports it
 drifted until the install. Besides, `sync-global` reads the working tree, so a
 deploy while session A has files half edited would ship them half edited.
-
-Session B proposes; **the owner installs and configures** (rule 4). It writes
-its results only in the ❓ table at the top of the plan and in its § 6 and § 7,
-which session A does not touch, and never in this file: session A records them
-when it next closes a task.
 
 ## The finished branches
 
