@@ -34,8 +34,9 @@ repo's first `AGENTS.md`, the file every agent reads before touching anything.
 Opinions this harness imposes, stated up front rather than discovered by
 tripping over them:
 
-- **pnpm, never npm**, and its settings in `pnpm-workspace.yaml`. From pnpm 11 a
-  setting left in `.npmrc` is ignored, and pnpm does not warn.
+- **pnpm, never npm**, in a repo with Node code, and its settings in
+  `pnpm-workspace.yaml`. From pnpm 11 a setting left in `.npmrc` is ignored, and
+  pnpm does not warn.
 - **`AGENTS.md` is the source; `CLAUDE.md` is a pointer** to it. Two files with
   the same content diverge, and only one tool reads the second.
 - **Two layers, one file.** Not one file per concern: an agent reads what is in
@@ -56,7 +57,7 @@ tripping over them:
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | [`layer1.md`](./layer1.md)                                 | The invariants copied into every project                                                                                     |
 | [`templates/`](./templates/README.md)                      | The moulds each project document is written from, including [`ci.yml`](./templates/ci.yml)                                   |
-| [`reference/`](./reference/)                               | What agents open on demand: [`traps.md`](./reference/traps.md), the ASVS sheet                                               |
+| [`reference/`](./reference/)                               | What agents open on demand: [`traps.md`](./reference/traps.md), the ASVS sheet, the guides `/init-project` reads             |
 | [`agents/`](./agents/) · [`commands/`](./commands/)        | The global harness, in a neutral format                                                                                      |
 | [`bin/`](./bin/) · [`lib/`](./lib/) · [`tests/`](./tests/) | The commands and the guards: `bin/` holds the effects, `lib/` the decisions, so what decides is tested without touching disk |
 
@@ -159,8 +160,8 @@ it removes nothing** and says so: there is no way to tell our files from yours,
 and guessing is not an option.
 
 📌 **Files this harness has a mould for but never generates** — the CI workflow,
-`README`, `ROADMAP`, `TODO` and the two under `docs/` — are **left alone**. They
-came from a mould once; what is written in them since is the project's.
+`ROADMAP`, `TODO` and the two under `docs/` — are **left alone**. They came from
+a mould once; what is written in them since is the project's.
 
 ⚠️ **What it cannot know:** whether somebody edited **inside** the marks,
 against the instruction the marks themselves carry. That edit goes with the
