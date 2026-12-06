@@ -11,17 +11,17 @@ git-ignored `docs/reduction-PLAN.md` (section in brackets).
 
 ## Phases
 
-| Phase | What it produces                                                           | Depends on |
-| ----- | -------------------------------------------------------------------------- | ---------- |
-| 1     | `vocabulary-guard` gone (Paso 1)                                           | —          |
-| 2     | `uninstall` folded into `--remove` (Paso 2, § 8.2 item 4)                  | —          |
-| 3     | Old marks, `layer2` and `marks-guard` gone (Paso 4, § 8.1–8.2) — ✅ closed | 2          |
-| 4     | `sync-global` without its five notices and `temperature` (§ 4.1)           | 2          |
-| 5     | `foundations` and the formatter trimmed (§ 4.5, § 4.3) — ✅ closed         | —          |
-| 6     | `/init-project`, `/propagate` and the `security` agent (§ 8, § 9.1)        | 3          |
-| 7     | `layer1.md`: § 9.3 indentation and the Node-only line (Paso 3)             | 1–6        |
-| 8     | Layer 1 refreshed in every project (Paso 3, the sweep)                     | 7          |
-| 9     | README rewritten (§ 9.7), then these two files deleted                     | 1–8        |
+| Phase | What it produces                                                             | Depends on |
+| ----- | ---------------------------------------------------------------------------- | ---------- |
+| 1     | `vocabulary-guard` gone (Paso 1)                                             | —          |
+| 2     | `uninstall` folded into `--remove` (Paso 2, § 8.2 item 4)                    | —          |
+| 3     | Old marks, `layer2` and `marks-guard` gone (Paso 4, § 8.1–8.2) — ✅ closed   | 2          |
+| 4     | `sync-global` without its five notices and `temperature` (§ 4.1) — ✅ closed | 2          |
+| 5     | `foundations` and the formatter trimmed (§ 4.5, § 4.3) — ✅ closed           | —          |
+| 6     | `/init-project`, `/propagate` and the `security` agent (§ 8, § 9.1)          | 3          |
+| 7     | `layer1.md`: § 9.3 indentation and the Node-only line (Paso 3)               | 1–6        |
+| 8     | Layer 1 refreshed in every project (Paso 3, the sweep)                       | 7          |
+| 9     | README rewritten (§ 9.7), then these two files deleted                       | 1–8        |
 
 **Why this order.** 3 after 2: `lib/uninstall.mjs`, which 2 deletes, uses the
 mark families 3 trims. 4 after 2: both edit `sync-global`. 7 and 8 last among
@@ -46,6 +46,17 @@ gone with its tests. `ADR-pending:remove-flag` (proposed).
 Done in `refactor/reduce-foundations`, merged here: the `pnpm`-without-`run`
 check gone (`ADR-pending:pnpm-short-form`), and the layer 1 block formatted
 without the destination's plugins (`5913465`).
+
+## Phase 4 — `sync-global` and `temperature` ✅ closed
+
+Done in `refactor/reduce-sync-global`, merged here (`3705edc`). `temperature` is
+gone from the four agents and from `lib/dialects.mjs`
+(`ADR-pending:no-temperature`). `sync-global` lost its notices about the root
+`CLAUDE.md`, about opencode's `external_directory` rule, V1 and V2
+(`ADR-pending:no-permission-notice`), and about Context7
+(`ADR-pending:no-context7-notice`). `opencodeMemory` stays.
+`git diff --shortstat 6f5d30c 3e9af6a`: 480 lines out, 77 in; `sync-global` from
+830 to 667.
 
 ## Phase 3 — old marks, `layer2`, `marks-guard` ✅ closed
 

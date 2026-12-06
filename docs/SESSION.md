@@ -14,38 +14,47 @@ the merge into `main`**, in a commit of their own.
 
 ## State
 
-| What                     | Where                                                                       |
-| ------------------------ | --------------------------------------------------------------------------- |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1, 2, 3, 5 closed |
-| Phase 4 (§ 4.1)          | **in parallel**, branch `refactor/reduce-sync-global`, see below            |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below               |
-| Pending checks           | ❓ 1–6 at the top of the plan; 5 and 6 are blocked, see below               |
+| What                     | Where                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1, 2, 3, 4, 5 closed |
+| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)                     |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below                  |
+| Pending checks           | ❓ 1–6 at the top of the plan, and phase 4's, in «Blocked» below               |
 
-## ⚠️ Start here
+## ⚠️ Start here — two sessions, two kinds of work
 
-1. **Phase 6 of the roadmap — `/init-project`, `/propagate` and the `security`
-   agent** (plan § 8, § 9.1). Its dependency, phase 3, is closed. Measure first,
-   propose file by file and **stop for the owner's go-ahead** before editing. It
-   also carries the `readTextsIn` simplification left open by phase 3.
-2. **Stay out of phase 4's files.** Not `bin/sync-global.mjs`,
-   `lib/dialects.mjs`, `tests/bin/sync-global.test.mjs`, nor the `temperature`
-   of the agents. 🔴 **Phase 6 edits `agents/security.md`, whose `temperature`
-   is phase 4's:** tell the owner before touching that file, or wait for phase 4
-   to merge here.
+**Session A — the repo: phase 6.** `/init-project`, `/propagate` and the agents
+(plan § 8, § 9.1): the rest of § 8.1 and § 8.2, `security` proposing the whole
+`Areas:` list when there is none, `tester` without `pnpm verify*`, and the
+`readTextsIn` simplification left open by phase 3. Measure first, propose file
+by file and **stop for the owner's go-ahead** before editing. Phase 4 is merged,
+so `agents/security.md` is free to edit. **The only session that commits on this
+branch.**
 
-## The parallel branch
+**Session B — the machines, no commits.** What the plan keeps off the order
+(ROADMAP, «Off the order»), plus phase 4's leftovers:
 
-- **Phase 4 (§ 4.1, `sync-global`)** runs on `refactor/reduce-sync-global`, in
-  the worktree `../harness-foundations` beside this clone.
-- **This branch merges it**, as it did with `refactor/reduce-foundations`: when
-  it finishes, `git merge --no-ff refactor/reduce-sync-global` here, then
-  `pnpm run verify`.
-- **New ADRs go to `docs/DECISIONS-pending.md`**, never numbered into
-  `DECISIONS.md`: both branches write decisions at once. Each entry is
-  `ADR-pending:<slug>`, and anything that cites it uses that name.
-- 🔴 **Do not delete the worktree `../harness-foundations`**: the other branch
-  lives there. The branch `refactor/reduce-foundations` **can** be deleted — it
-  is merged here whole.
+1. 🔴 **First, before session A edits anything:** the owner re-installs from
+   this clone, `pnpm run sync:global --dest <home> --apply` — the deployed
+   agents still carry `temperature`, and `sync:check` reports them drifted.
+   `sync-global` reads the working tree, so a deploy while session A has files
+   half edited ships them half edited. Dry run first.
+2. ❓ 1–4 (plan § 7, § 7.1): the Markdown formatting hooks. ❓ 3 is a read of
+   the hooks reference; 1, 2 and 4 are measured on each machine.
+3. ❓ 5–6 once the owner upgrades opencode (see «Blocked»).
+
+Session B proposes; **the owner installs and configures** (rule 4). It writes
+its results only in the ❓ table at the top of the plan and in its § 6 and § 7,
+which session A does not touch, and never in this file: session A records them
+when it next closes a task.
+
+## The finished branches
+
+- `refactor/reduce-foundations` and `refactor/reduce-sync-global` are merged
+  here whole. 🔴 **The worktree `../harness-foundations` and both branches stay
+  until the owner says to delete them.**
+- **New ADRs still go to `docs/DECISIONS-pending.md`** as `ADR-pending:<slug>`,
+  never numbered into `DECISIONS.md` until the merge into `main`.
 
 ## Delegating to opencode
 
@@ -58,10 +67,10 @@ deleted.
   `.local/reports/`,
   `opencode run -m opencode-go/qwen3.8-flash --title "<task>" "$(cat <prompt-file>)" < /dev/null`.
   **Without `< /dev/null` it waits on stdin and never starts.** No `--auto`: it
-  approves every permission not explicitly denied. A measuring task took about
-  13 minutes: give it a `timeout` of 15 or more.
-- **What is delegated:** measuring and gathering — `grep` sweeps, line counts,
-  who imports or names a file — read-only, in this repo or in the harnessed
+  approves every permission not explicitly denied. A measuring task took 13 to
+  14 minutes: give it a `timeout` of 20.
+- **What is delegated:** measuring and gathering — sweeps, line counts, who
+  imports or names a file — read-only, in this repo or in the harnessed
   projects; and first drafts of small text fixes.
 - **What is not:** decisions, ADRs, commits, `--apply` against real projects,
   writing anywhere outside this repo, and `.env` or `.private-names`.
@@ -77,10 +86,10 @@ deleted.
 
 ## Waiting on the owner
 
-- **Four ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and
-  `ADR-pending:pnpm-short-form`, `ADR-pending:remove-flag` and
-  `ADR-pending:english-marks-only` in `DECISIONS-pending.md`. Only the owner
-  accepts them.
+- **Seven ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
+  `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
+  `english-marks-only`, `no-temperature`, `no-permission-notice` and
+  `no-context7-notice`. Only the owner accepts them.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
@@ -97,6 +106,9 @@ deleted.
 - **The plan is not on other machines:** `docs/reduction-PLAN.md` is
   git-ignored, so it exists only where it was written. Elsewhere, `ROADMAP.md`
   is the only guide.
+- **A figure handed over by another session is measured again.** Phase 4's
+  hand-over gave «484 out, 68 in»; `git diff --shortstat` gave 480 and 77, after
+  two later commits.
 - **An ignored file "passes" Prettier without being read:** with ignored files
   use `pnpm run format`, or pass `--ignore-path .prettierignore`.
 - **A break-on-purpose leaves the file broken if its backup fails:** restore
@@ -112,3 +124,16 @@ deleted.
   owner upgrades with the standalone installer, never `npm i -g`; then
   `opencode debug agents` is compared with
   `.local/opencode-debug-agents-2.2.5.json`.
+- **Phase 4, checks left open.**
+  - ❓ That opencode V2 stores `request.body` without sending it was read at
+    `v2.4.5` in an earlier session; it was not re-measured when phase 4 was
+    applied. `ADR-pending:no-temperature` rests on it.
+  - ❓ Context7 on the three machines is taken from the plan, and Ubuntu's
+    `opencode.json` was never read. With an `ask` or `deny` on
+    `external_directory` there, the commands that run as `build` stop to ask,
+    and nothing warns any more. On Ubuntu:
+    `grep -n external_directory ~/.config/opencode/opencode.json` and
+    `grep -n -i context7 ~/.config/opencode/opencode.json ~/.claude.json`.
+  - After the merge, each machine re-runs
+    `pnpm run sync:global --dest <home> --apply`: the deployed agents still
+    carry `temperature`, and `sync:check` reports them drifted until then.
