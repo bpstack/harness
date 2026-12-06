@@ -205,12 +205,6 @@ it.
   with the tool. What to do: run the tool and quote it, or delete the figure.
   Prefer no number to a stale one.
 
-### Security level
-
-**L1** — no login, no money, no personal data: this repo is text, scripts and
-their tests, and it runs on the machine of whoever installs it. From L2 up, the
-`security` subagent cites versioned requirements rather than inventing them.
-
 ### Declared exceptions
 
 **One, and it is about where a check runs rather than whether it runs.**
@@ -242,6 +236,13 @@ _Decision of the owner, 2026-09-08._
 than by list, or the day commits start coming from a machine that has no list.
 
 📌 This repo is in English throughout.
+
+## Security
+
+**L1** — estimated on 2026-09-20: no login, no money, no personal data; this
+repo is text, scripts and their tests, and it runs on the machine of whoever
+installs it. **Re-estimate when:** the harness starts serving anything over a
+network or handling credentials.
 
 ## This project's documents
 

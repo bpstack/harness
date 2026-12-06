@@ -204,14 +204,17 @@ Run them whenever you want, together or on their own.
 The two tools do not restrict the same things, and the harness does not make
 them match:
 
-|                                 | Claude Code             | opencode                |
-| ------------------------------- | ----------------------- | ----------------------- |
-| **The four subagents**          | `Bash` **unrestricted** | restricted to a list    |
-| **`init-project`, `propagate`** | restricted to a list    | `Bash` **unrestricted** |
+|                                 | Claude Code                  | opencode                |
+| ------------------------------- | ---------------------------- | ----------------------- |
+| **The four subagents**          | `Bash` **unrestricted**      | restricted to a list    |
+| **`init-project`, `propagate`** | list pre-approved, rest asks | `Bash` **unrestricted** |
 
 - **Subagents in Claude Code**: `tools` is all or nothing, so a bash allow-list
   cannot be expressed there. Each subagent carries an instruction in its body
   instead.
+- **Commands in Claude Code**: `allowed-tools` pre-approves the listed patterns
+  for the turn that runs the command; it removes nothing, so any other command
+  falls to the permission settings — usually a prompt.
 - **Commands in opencode**: a command takes the permissions of the agent it
   names (`agent: build`); it declares none of its own.
 - **Beyond the shell, the two match**: the four subagents get only what their
