@@ -149,7 +149,9 @@ exception.
 
 16. **Skills come from `npx autoskills`, run by the developer** in the project —
     when the harness is set up, and on each machine. Not by the agent: `npx`
-    downloads a package, and `autoskills` needs Node ≥ 22.6.
+    downloads a package, and `autoskills` needs Node ≥ 22.6. **`.claude/` and
+    `.agents/` stay git-ignored**: agents and commands are global here, so they
+    hold only generated skills and personal files.
 
 17. **Official docs and MCPs are consulted and never silenced**, at the
     **installed** version — from the lockfile, not the `^` range. **Context7 is
