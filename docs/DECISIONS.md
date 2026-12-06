@@ -616,6 +616,8 @@
 - **Status:** ✅ accepted
 - **Revised by:** ADR-033 — item 6, `asvs-age`, left `verify` and runs on a
   schedule. The other six stay, with their limits unchanged.
+- **Revised by:** ADR-040 — item 4, `vocabulary-guard`, left `verify`: the words
+  it watched were not being written.
 - **Date:** 2026-09-18
 - **Decision:** The repo keeps five dedicated guards plus two standard checks in
   `verify`:
@@ -855,6 +857,19 @@
   <https://opencode.ai/v2/docs/agents>, <https://opencode.ai/v2/docs/commands>
   and <https://code.claude.com/docs/en/sub-agents>, read 2026-11-11; opencode's
   `packages/core/src/config/plugin/agent.ts` at `v2.2.5`.
+
+## ADR-040 — `vocabulary-guard` leaves `verify`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `bin/vocabulary-guard.mjs` and its test are deleted, and
+  `verify` no longer runs it. This revises item 4 of ADR-031; the other guards
+  stay.
+- **Reason:** Measured 2026-12-06 with `git grep -w`: none of the five words in
+  its `REJECTED` list appeared anywhere outside the guard itself. It watched
+  words nobody writes, and the glossary it enforced is kept, and arbitrated, in
+  the private notebook.
+- **Rejected:** keeping it as cheap insurance — it was about 160 lines of code
+  and test guarding against something that had stopped happening.
 
 <!-- Guidance, copied from the harness's DECISIONS template when this file
      was created. **Nothing rewrites it**: it is not a managed block, so
