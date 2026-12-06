@@ -14,13 +14,13 @@ the merge into `main`**, in a commit of their own.
 
 ## State
 
-| What                     | Where                                                                   |
-| ------------------------ | ----------------------------------------------------------------------- |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 7 closed |
-| Commits                  | 62 ahead of `main` at the close of phase 7, none pushed, no upstream    |
-| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)              |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored; phase 8's data in `.local/`     |
-| Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below        |
+| What                     | Where                                                                       |
+| ------------------------ | --------------------------------------------------------------------------- |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 7 closed     |
+| Commits                  | none pushed, no upstream; count them with `git rev-list --count main..HEAD` |
+| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)                  |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored; phase 8's data in `.local/`         |
+| Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below            |
 
 `pnpm run verify` green at the close: 236 tests, the leak guard with the name
 list loaded.
@@ -164,9 +164,6 @@ deleted.
 
 ## Waiting on the owner
 
-- **This repo does not ignore `.claude/` or `.agents/`**, which rule 16 now asks
-  of every harnessed repo, this one included. Neither folder exists here today;
-  two lines in `.gitignore` would close it. The owner's call.
 - **Ten ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
   `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
   `english-marks-only`, `no-temperature`, `no-permission-notice`,
