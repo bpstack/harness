@@ -131,8 +131,8 @@ const wildcard = (pattern, value) =>
 // 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
 // loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
 // exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
-// `instructions` lists. So a machine that moves to V2 loses those rules in opencode **without
-// a word**, while Claude Code keeps loading them.
+// `instructions` lists. So a machine that moves to V2 loses those rules in
+// opencode **without a word**, while Claude Code keeps loading them.
 //
 // Silent when `instructions` already names it. An entry counts the way V2
 // resolves it: `~/` from the home, an absolute path as written, a glob as a

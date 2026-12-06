@@ -73,7 +73,7 @@ citation uses that name and is updated when the number is given:
   source at 2.2.5 and 2.2.7, and again at the `v2.4.5` tag on 2026-12-06, where
   `config/plugin/agent.ts` stores it and `session/model-request.ts` reads only
   `agent.system`. The field tuned nothing, and its warning took 4 of the 9 lines
-  of «What does not travel» on every install.
+  of «What does not travel» on every install that writes opencode.
 
 ## ADR-pending:no-permission-notice — `sync-global` no longer checks opencode's permission for `reference/`
 
@@ -97,11 +97,10 @@ citation uses that name and is updated when the number is given:
 - **Status:** 🔶 proposed (2026-12-06)
 - **Decision:** `context7Notice` and `opencodeServers` are deleted from
   `bin/sync-global.mjs`, with their tests, and the installer no longer reads
-  `~/.claude.json`. This revises ADR-027 on the install-time warning only:
+  `~/.claude.json`. This revises ADR-027 on the install-time warning only —
   Context7 is still the MCP every project uses, and rule 17 still has the agent
-  say so when it does not answer.
+  say so when it does not answer — and ADR-021, whose installer read that file.
 - **Reason:** It checked at install time what rule 17 already demands at run
-  time, where the failure shows. The reduction plan records Context7 on all
-  three machines, and on the main PC the notice never fired. Not opening
-  `~/.claude.json` also takes away a read of a file whose entries may carry an
-  API key.
+  time, where the failure shows. On the main PC the notice never fired. Not
+  opening `~/.claude.json` also takes away a read of a file whose entries may
+  carry an API key.
