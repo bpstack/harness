@@ -4,11 +4,13 @@
 //
 //   node bin/sync-global.mjs --dest /tmp/try
 //   node bin/sync-global.mjs --dest /tmp/try --apply
+//   node bin/sync-global.mjs --dest /tmp/try --remove [--apply]
 //
 // **Dry-run by default**, and it also **deletes** — but only a file that
 // carries the harness mark and is no longer in the source.
 // A renamed agent does not stay alive; a file without the mark is someone's,
-// and it is named and left alone. `reference/` is never pruned.
+// and it is named and left alone. `reference/` is never pruned by a sync; only
+// `--remove` takes it out, and only behind the install seal.
 //
 // 🔴 `--dest` is required, and that is deliberate for now. Writing into the
 // real config would put two sources behind one destination, and the last one
@@ -22,6 +24,7 @@ import {
   readdirSync,
   mkdirSync,
   rmSync,
+  rmdirSync,
   existsSync,
   statSync,
 } from 'node:fs';
@@ -318,6 +321,7 @@ export function parseArgs(argv) {
   return {
     apply: argv.includes('--apply'),
     check: argv.includes('--check'),
+    remove: argv.includes('--remove'),
     dest: at > -1 ? argv[at + 1] : null,
     // Writes opencode even where its directory is not there yet.
     opencode: argv.includes('--opencode'),
@@ -575,8 +579,98 @@ export function render(
   return lines.join('\n');
 }
 
+// ── Taking the install out: --remove ─────────────────────────────────────────
+//
+// 🔴 Installing something you cannot remove turns a trial into a commitment.
+// This claims only what it can prove is ours: an agent or command carrying the
+// mark, and — behind the install seal — the files under `reference/` this clone
+// still ships. Both tools are cleaned whether or not opencode is installed:
+// taking something out must not depend on detecting it.
+
+const REFERENCE = join('.claude', 'reference');
+
+// `reference/` at the destination holds this clone's `reference/` plus its
+// `templates/` under `reference/templates/`.
+function shippedHere(rel) {
+  const [head, ...rest] = rel.split('/');
+  if (head === 'templates' && existsSync(join(REPO, 'templates', ...rest))) {
+    return true;
+  }
+  return existsSync(join(REPO, 'reference', ...rel.split('/')));
+}
+
+export function planRemove(dest) {
+  // With no source, every marked agent and command is a spare: the prune list
+  // of an ordinary sync is exactly what --remove takes.
+  const { prunes } = planSync({
+    dest,
+    read: () => [],
+    targets: Object.keys(LAYOUT),
+  });
+  const files = prunes.map((p) => p.path);
+  const spare = [];
+  const seal = existsSync(join(dest, SEAL)) ? join(dest, SEAL) : null;
+  // 🔴 `reference/` cannot carry the mark (a CSV, a PDF), so only the seal
+  // proves this harness put it there — without it, the paths may be another
+  // install's (measured 2026-09-17: 28 files of the old harness). With it,
+  // what this clone still ships goes; anything else is named and left.
+  for (const rel of seal ? walk(join(dest, REFERENCE)) : []) {
+    (shippedHere(rel) ? files : spare).push(join(dest, REFERENCE, rel));
+  }
+  if (!files.length && !seal) return { dest, unclaimed: true };
+  return { dest, files, spare, seal };
+}
+
+export function renderRemove(plan, { apply }) {
+  if (plan.unclaimed) {
+    return (
+      `nothing of this harness at ${plan.dest}: no install seal and no file\n` +
+      'carrying its mark, so it removes nothing.'
+    );
+  }
+  const name = (f) => keyFor(plan.dest, f);
+  const lines = [`destination  ${plan.dest}`, `${plan.files.length} to delete`];
+  for (const f of plan.files) lines.push(`  · ${name(f)}`);
+  if (plan.spare.length) {
+    lines.push(
+      '',
+      `⚠️  ${plan.spare.length} under reference/ this harness no longer ships — left alone:`,
+      ...plan.spare.map((f) => `  · ${name(f)}`),
+    );
+  }
+  lines.push(
+    '',
+    'Agents and commands without the harness mark stay.' +
+      (plan.seal ? ' The install seal goes last.' : ''),
+  );
+  if (!apply) lines.push('', 'Dry run. Nothing removed. Add --apply.');
+  return lines.join('\n');
+}
+
+// Empty folders under `dir`, deepest first, and `dir` itself if it ends up
+// empty. A folder holding anything at all is left alone.
+function removeEmpty(dir) {
+  if (!existsSync(dir)) return 0;
+  let gone = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) gone += removeEmpty(join(dir, entry.name));
+  }
+  try {
+    if (readdirSync(dir).length === 0) {
+      rmdirSync(dir);
+      gone += 1;
+    }
+  } catch {
+    // Not being able to remove an empty folder is not a failure: the files
+    // are gone, which is what was asked.
+  }
+  return gone;
+}
+
 if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
-  const { apply, check, dest, opencode } = parseArgs(process.argv.slice(2));
+  const { apply, check, remove, dest, opencode } = parseArgs(
+    process.argv.slice(2),
+  );
 
   // 🔴 The reason `--dest` is required is about **writing**: two sources behind
   // one destination, and the last to run wins silently. `--check` writes
@@ -591,8 +685,10 @@ if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
   if (!home) {
     console.log(
       'usage: node bin/sync-global.mjs --dest <folder> [--apply]\n' +
+        '       node bin/sync-global.mjs --dest <folder> --remove [--apply]\n' +
         '\n--dest is required to write: putting two sources behind one\n' +
-        'destination means the last to run wins, silently. `--check` reads\n' +
+        'destination means the last to run wins, silently. `--remove` needs\n' +
+        'it too: the folder to clean is never assumed. `--check` reads\n' +
         'only, so it defaults to your home.',
     );
     process.exit(2);
@@ -633,6 +729,44 @@ if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
     });
     console.log(text);
     process.exit(cuts ? 1 : 0);
+  }
+
+  if (remove) {
+    const plan = planRemove(root);
+    console.log(renderRemove(plan, { apply }));
+    if (apply && !plan.unclaimed) {
+      let removed = 0;
+      for (const f of plan.files) {
+        try {
+          rmSync(f);
+          removed += 1;
+        } catch (e) {
+          // Already absent is the goal, not a failure. Anything else is
+          // reported and the pass keeps going: stopping half way is how a
+          // removal leaves the mess it exists to prevent.
+          if (e.code !== 'ENOENT')
+            console.log(`⚠️  ${f} → ${e.code ?? e.message}`);
+        }
+      }
+      // The seal goes last: while it exists, a run interrupted halfway can be
+      // repeated and will remove what is left.
+      if (plan.seal) rmSync(plan.seal);
+      const managed = Object.values(LAYOUT).flatMap((layout) =>
+        KINDS.map((kind) => layout(root, kind)),
+      );
+      const dirs = [
+        ...managed,
+        join(root, REFERENCE),
+        join(root, dirname(SEAL)),
+      ].reduce((n, d) => n + removeEmpty(d), 0);
+      console.log(
+        `\n${removed} removed` +
+          (plan.seal ? ', plus the install seal' : '') +
+          (dirs ? `, and ${dirs} empty folder(s)` : '') +
+          `, in ${root}.`,
+      );
+    }
+    process.exit(0);
   }
 
   const { targets, why } = chooseHarnesses({

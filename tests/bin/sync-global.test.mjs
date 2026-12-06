@@ -52,9 +52,11 @@ test('--dest is parsed, and nothing is assumed without it', () => {
   assert.deepEqual(parseArgs(['--dest', '/x']), {
     apply: false,
     check: false,
+    remove: false,
     dest: '/x',
     opencode: false,
   });
+  assert.equal(parseArgs(['--dest', '/x', '--remove']).remove, true);
   assert.equal(parseArgs(['--dest', '/x', '--opencode']).opencode, true);
   assert.equal(parseArgs([]).dest, null);
   assert.equal(parseArgs(['--dest', '/x', '--apply']).apply, true);
@@ -915,4 +917,103 @@ test('🔴 the Context7 check reads names only and never prints the entry', () =
   );
   const again = planSync({ dest, read, targets: ['claude'] });
   assert.doesNotMatch(again.foreign.join('\n'), /Context7/);
+});
+
+// ── --remove: taking the install out ────────────────────────────────────────
+//
+// Against a real folder, like the deletions above: the defects this guards
+// against only show with files on disk.
+
+const SYNC = join(REPO, 'bin', 'sync-global.mjs');
+const run = (...args) => {
+  try {
+    return execFileSync(process.execPath, [SYNC, ...args], {
+      encoding: 'utf8',
+    });
+  } catch (error) {
+    return String(error.stdout ?? '') + String(error.stderr ?? '');
+  }
+};
+
+// 🔴 The first version of this pass counted a file twice, threw ENOENT on the
+// second delete and **stopped half way**, leaving exactly the mess a removal
+// exists to prevent.
+test('🔴 --remove takes out what --apply deployed, in one go', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  mkdirSync(join(dest, '.claude'), { recursive: true });
+  run('--dest', dest, '--apply');
+  const deployed = countFiles(dest);
+
+  // Something of theirs, which must survive.
+  const mine = join(dest, '.claude', 'agents', 'mine.md');
+  writeFileSync(mine, 'written by a person\n');
+
+  const dry = run('--dest', dest, '--remove');
+  const planned = Number(dry.match(/(\d+) to delete/)[1]);
+  // The seal is not in the plan: it goes last.
+  assert.equal(planned, deployed - 1, 'the plan double-counted');
+  assert.equal(countFiles(dest), deployed + 1, 'the dry run removed something');
+
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.doesNotMatch(out, /ENOENT|Error:/, 'the pass threw');
+  assert.match(out, new RegExp(`${planned} removed`));
+  assert.ok(existsSync(mine), 'a file we did not deploy was deleted');
+  assert.equal(countFiles(dest), 1, 'something of ours was left behind');
+});
+
+// 🔴 What the mark cannot decide: a spare file under reference/, a record left
+// by the old harness, and the empty folders nested in reference/.
+test('🔴 --remove names what it cannot claim and leaves no empty folder', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  run('--dest', dest, '--apply');
+  const extra = join(dest, '.claude', 'reference', 'mine.txt');
+  writeFileSync(extra, 'mine\n');
+  const record = join(dest, '.harness-sync.json');
+  writeFileSync(record, JSON.stringify({ source: dest }));
+
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.match(out, /no longer ships — left alone/);
+  assert.match(out, /mine\.txt/);
+  assert.ok(existsSync(extra), 'a spare reference file was deleted');
+  assert.ok(existsSync(record), "the old harness's record was deleted");
+  assert.doesNotMatch(out, /harness-sync/);
+
+  // Only the folders that still hold something remain.
+  const dirs = [];
+  const walkDirs = (d) => {
+    for (const e of readdirSync(d)) {
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) {
+        dirs.push(p);
+        walkDirs(p);
+      }
+    }
+  };
+  walkDirs(dest);
+  const empty = dirs.filter((d) => readdirSync(d).length === 0);
+  assert.deepEqual(empty, [], 'empty folders were left behind');
+});
+
+// Without the mark or the seal there is nothing to claim, and guessing is not
+// an option.
+test('--remove with nothing marked and no seal removes nothing, and says why', () => {
+  const dest = destWith({ '.claude/agents/theirs.md': 'not ours\n' });
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.match(out, /nothing of this harness/);
+  assert.ok(existsSync(join(dest, '.claude', 'agents', 'theirs.md')));
+});
+
+// 🔴 Measured on 2026-09-17 against a machine with only the old harness: with
+// no seal, the paths under reference/ matched this clone and 28 files of
+// another install were listed to delete. Without the seal, reference/ is not
+// ours to claim.
+test('🔴 without the seal, --remove claims nothing under reference', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  run('--dest', dest, '--apply');
+  rmSync(join(dest, '.claude', 'harness', 'install.json'));
+  assert.doesNotMatch(run('--dest', dest, '--remove'), /reference/);
+});
+
+test('--remove without --dest refuses: the folder to clean is never assumed', () => {
+  assert.match(run('--remove', '--apply'), /--dest is required/);
 });
