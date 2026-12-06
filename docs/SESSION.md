@@ -57,8 +57,9 @@ leftovers.
 
 ## ADRs
 
-**New ADRs still go to `docs/DECISIONS-pending.md`** as `ADR-pending:<slug>`,
-never numbered into `DECISIONS.md` until the merge into `main`.
+All ten of the reduction were accepted by the owner on 2026-12-06: ADR-040 to
+ADR-049 in `DECISIONS.md`. `DECISIONS-pending.md` is gone; a new ADR takes the
+next number directly.
 
 ## Delegating to opencode
 
@@ -91,11 +92,6 @@ deleted.
 
 ## Waiting on the owner
 
-- **Ten ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
-  `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
-  `english-marks-only`, `no-temperature`, `no-permission-notice`,
-  `no-context7-notice`, `no-areas-question`, `environment-node-only` and
-  `skills-autoskills-only`. Only the owner accepts them.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
@@ -106,10 +102,8 @@ deleted.
   out, never edited by the agent.
 - **The push, with its PR.** CI runs only on pushes to `main` and on pull
   requests: nothing on this branch has been verified by CI yet.
-- **Before the merge into `main`:** give each pending ADR the next free number,
-  move it to `DECISIONS.md`, fix what `git grep ADR-pending` finds, delete
-  `DECISIONS-pending.md`, and delete this file and `ROADMAP.md`. Then **the one
-  install**, on each of the three machines:
+- **Before the merge into `main`:** delete this file and `ROADMAP.md`. Then
+  **the one install**, on each of the three machines:
   `pnpm run sync:global --dest <home>`, dry first, then `--apply`; and
   `sync:check` clean after it.
 
@@ -155,7 +149,7 @@ deleted.
 - **Phase 4, checks left open.**
   - ❓ That opencode V2 stores `request.body` without sending it was read at
     `v2.4.5` in an earlier session; it was not re-measured when phase 4 was
-    applied. `ADR-pending:no-temperature` rests on it.
+    applied. ADR-044 rests on it.
   - ❓ Context7 on the three machines is taken from the plan, and Ubuntu's
     `opencode.json` was never read. With an `ask` or `deny` on
     `external_directory` there, the commands that run as `build` stop to ask,
