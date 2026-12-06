@@ -182,28 +182,33 @@ citation uses that name and is updated when the number is given:
   and `frontend/`, and another in a git-ignored subfolder; making `servesRepo`
   refuse repos without Node — layer 1 has fifteen rules that hold for any repo.
 
-## ADR-pending:skills-autoskills-only — Rule 16 only reminds the developer to run `npx autoskills`
+## ADR-pending:skills-autoskills-only — Rule 16 reminds the developer to run `npx autoskills`, and no longer asks for the lock
 
 - **Status:** 🔶 proposed (2026-12-06)
-- **Decision:** Layer 1 rule 16 says only that the developer — not the agent —
-  runs `npx autoskills` in the project, when the harness is set up and on each
-  machine. The harness no longer says anything about `skills-lock.json` or about
-  ignoring the skills folders: rule 16 drops both, `init-project` no longer
-  warns when a `.gitignore` hides the lock, and its gitignore guide drops the
-  section. Step 6 of `/init-project` stays, shorter, as the reminder. This
-  revises ADR-005 whole, and the sentence of ADR-008 that has the lock
-  committed; the rest of ADR-008 stands.
+- **Decision:** Layer 1 rule 16 says that the developer — not the agent — runs
+  `npx autoskills` in the project, when the harness is set up and on each
+  machine, and that `.claude/` and `.agents/` stay git-ignored. The harness no
+  longer says anything about `skills-lock.json`: rule 16 drops it,
+  `init-project` no longer warns when a `.gitignore` hides it, and its gitignore
+  guide drops the section. Step 6 of `/init-project` stays, shorter, as the
+  reminder. This revises ADR-005 whole, and the sentence of ADR-008 that has the
+  lock committed; the rest of ADR-008 stands, the git-ignored folders included.
 - **Reason:** What matters is that autoskills is run. The lock is written by
   autoskills and git versions it by default, so a rule saying "it is committed"
   repeats what already happens; and if someone ignores it, the worst case is
-  another machine with other skills — nothing breaks. Measured 2026-12-06 over
-  18 local clones of the harnessed projects: 14 ignore `.claude/`, 2 hide the
-  lock, and one versions 19 files under `.agents/`, with no failure in any of
-  them. The rule's install path was also wrong: autoskills installs into
-  `.agents/skills/` and only links from `.claude/skills/` (its documentation,
-  read through Context7 on 2026-12-06).
+  another machine with other skills — nothing breaks. Nor does the lock rebuild
+  anything: autoskills reads it to mark which skills it manages, and its
+  documentation, read through Context7 on 2026-12-06, shows no command that
+  installs from it. The folders are another matter: Claude Code's documentation
+  says to commit most of `.claude/`, so an agent following it would version
+  them, while here agents and commands are global and a project's `.claude/` and
+  `.agents/` hold only generated skills and personal files. Measured 2026-12-06
+  over the 16 harnessed projects: no shareable file in any `.claude/`, and one
+  project versioning 19 files under `.agents/`. The rule's old install path was
+  also wrong: autoskills installs into `.agents/skills/` and only links from
+  `.claude/skills/`.
 - **Lost:** the warning that caught a lock hidden by `.gitignore` before
   autoskills ran.
-- **Rejected:** keeping the folders "git-ignored" in the rule while dropping the
-  lock — the same reasoning holds for them, and the path it named was the wrong
-  one.
+- **Rejected:** dropping the folders line with the lock — Claude Code's
+  documentation points the other way, so the line is exactly what an agent would
+  get wrong without it.

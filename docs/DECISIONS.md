@@ -92,8 +92,7 @@
 
 - **Status:** ✅ accepted
 - **Revised by:** ADR-pending:skills-autoskills-only — the harness no longer
-  says anything about the lock; rule 16 only reminds the developer to run
-  `npx autoskills`.
+  says anything about the lock.
 - **Date:** 2026-08-04
 - **Decision:** Each harnessed project keeps its own `skills-lock.json`. It is
   not shared with other repositories, not moved to a global location and not
