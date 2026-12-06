@@ -372,36 +372,27 @@ Evidence: ${manager.evidence}. Nothing was written.`,
     process.exit(1);
   }
 
-  // Read once, here, where the directory is already known. The CI answer is
-  // three-valued: no workflow at all, one that invokes the check, or one that
-  // enumerates its own — and the third looks like coverage while drifting.
-  const readTextsIn = (sub, pattern) => {
-    const here = join(dir, ...sub);
+  // The CI answer is three-valued: no workflow at all, one that invokes the
+  // check, or one that enumerates its own — and the third looks like coverage
+  // while drifting. A workflow that cannot be read still counts as present.
+  const workflowsDir = join(dir, '.github', 'workflows');
+  let workflowNames = [];
+  try {
+    workflowNames = readdirSync(workflowsDir).filter((f) => /\.ya?ml$/.test(f));
+  } catch {}
+  const workflows = workflowNames.map((f) => {
     try {
-      return readdirSync(here)
-        .filter((f) => pattern.test(f))
-        .map((f) => {
-          try {
-            return {
-              path: [...sub, f].join('/'),
-              text: readFileSync(join(here, f), 'utf8'),
-            };
-          } catch {
-            return { path: [...sub, f].join('/'), text: '' };
-          }
-        });
+      return readFileSync(join(workflowsDir, f), 'utf8');
     } catch {
-      return [];
+      return '';
     }
-  };
-
-  const workflows = readTextsIn(['.github', 'workflows'], /\.ya?ml$/);
+  });
 
   const nested = nestedClaudeFiles(dir);
 
   const found = foundations({
     pkg,
-    ci: readCi(workflows.map((f) => f.text)),
+    ci: readCi(workflows),
     exists: (name) => existsSync(join(dir, name)),
     read: (name) => {
       try {
