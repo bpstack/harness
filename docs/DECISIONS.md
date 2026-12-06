@@ -91,6 +91,9 @@
 ## ADR-005 — `skills-lock.json` belongs to one project
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:skills-autoskills-only — the harness no longer
+  says anything about the lock; rule 16 only reminds the developer to run
+  `npx autoskills`.
 - **Date:** 2026-08-04
 - **Decision:** Each harnessed project keeps its own `skills-lock.json`. It is
   not shared with other repositories, not moved to a global location and not
@@ -137,6 +140,9 @@
 ## ADR-008 — Version what travels, and measure before writing numbers
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:skills-autoskills-only — the sentence that has
+  `skills-lock.json` committed no longer holds; the rest of this decision
+  stands.
 - **Date:** 2026-08-05
 - **Decision:** In a harnessed project, `skills-lock.json` is committed because
   it is the only file that makes three machines rebuild the same skills.
