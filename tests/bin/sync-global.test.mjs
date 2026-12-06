@@ -11,7 +11,6 @@ import {
   destProblem,
   driftNotice,
   foreignNotice,
-  unmanagedMemory,
   opencodeMemory,
   opencodePermission,
   opencodeServers,
@@ -609,26 +608,6 @@ test('one foreign file reads as one, not as «1 files»', () => {
 
 test('no foreign files produces no notice at all', () => {
   assert.equal(foreignNotice([], '.claude/agents'), null);
-});
-
-// 🔴 `~/.claude/CLAUDE.md` is the user-level memory: Claude Code loads it in
-// **every** session, and in a folder with no AGENTS.md it is the only thing it
-// loads. This harness must not write or delete it — those rules are the
-// owner's — but it sat outside every managed folder, so it never appeared in
-// the foreign notice either. Measured 2026-09-07: written by nobody, deleted by
-// nobody, **mentioned by nobody**.
-test('the memory this harness does not manage is still named', () => {
-  const said = unmanagedMemory(true);
-  assert.ok(said, 'a CLAUDE.md at the root went unmentioned');
-  assert.match(said, /does not write it, delete it or update it/);
-  assert.match(said, /every session/);
-  // And it says where the rest belongs, so the file does not grow back.
-  assert.match(said, /arrives in its own `AGENTS\.md`/);
-});
-
-test('and nothing is said when there is none', () => {
-  assert.equal(unmanagedMemory(false), null);
-  assert.equal(unmanagedMemory(undefined), null);
 });
 
 // 🔴 V1 loaded `~/.claude/CLAUDE.md` when there was no opencode `AGENTS.md`;

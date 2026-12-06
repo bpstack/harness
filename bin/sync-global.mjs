@@ -256,31 +256,10 @@ export function context7Notice({ claude, opencode }) {
   );
 }
 
-// 🔴 A file this harness never manages, sitting where it will be read anyway.
-// `~/.claude/CLAUDE.md` is the user-level memory: Claude Code loads it in
-// **every** session, alongside whatever the project carries — and in a folder
-// with no `AGENTS.md` it is the only thing loaded at all.
-//
-// This tool does not write it, does not delete it and must not: those rules are
-// the owner's, like the settings file next to it. But saying nothing is its own
-// failure, measured on 2026-09-07: it sits outside every managed folder, so it
-// never appears in the foreign notice either. **A file that is read on every
-// session and mentioned by nothing is one nobody remembers is there.**
-export function unmanagedMemory(present) {
-  if (!present) return null;
-  return (
-    '📌 There is a `CLAUDE.md` at the destination root. This harness does not ' +
-    'write it, delete it or update it: those rules are yours, and Claude Code ' +
-    'loads them in every session — in a folder with no `AGENTS.md` they are ' +
-    'the only ones it loads. Keep in it what must hold **without** a project; ' +
-    'what a project needs arrives in its own `AGENTS.md`.'
-  );
-}
-
-// 🔴 The same file, from opencode's side. V1 loaded `~/.claude/CLAUDE.md` as
-// global rules whenever `~/.config/opencode/AGENTS.md` did not exist; V2
-// recognises `AGENTS.md` only, and reads that one plus whatever `instructions`
-// lists. So a machine that moves to V2 loses those rules in opencode **without
+// 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
+// loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
+// exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
+// `instructions` lists. So a machine that moves to V2 loses those rules in opencode **without
 // a word**, while Claude Code keeps loading them.
 //
 // Silent when `instructions` already names it. An entry counts the way V2
@@ -505,11 +484,8 @@ export function planSync({
     }
   };
 
-  // Read on every session and managed by nobody: it has to be named, or it is
-  // a file nobody remembers is there.
+  // The user-level memory, which opencode V2 may not load.
   const memory = existsSync(join(dest, '.claude', 'CLAUDE.md'));
-  const unmanaged = unmanagedMemory(memory);
-  if (unmanaged) foreign.push(unmanaged);
 
   // Only where opencode is actually being written to: telling a Claude-only
   // machine to edit a config it does not have is the noise this file avoids.
