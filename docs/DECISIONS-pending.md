@@ -34,3 +34,23 @@ citation uses that name and is updated when the number is given:
 - **Rejected:** keeping it only for workflows and the `scripts` of
   `package.json`, without reading prose (about 40 lines) — smaller, but still
   code watching a case that `traps.md` and ADR-012 already cover.
+
+## ADR-pending:remove-flag — Taking the harness out is `--remove` on the two commands that put it in
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `uninstall` is deleted. `propagate --remove` takes the layer 1
+  block out of a project's `AGENTS.md`, with the same check on the real file
+  that guards an update, and without the package-manager filter: a repo that
+  moved to another manager can still be cleaned. `sync-global --dest D --remove`
+  takes out the marked agents and commands of both tools, the `reference/` files
+  this clone ships when the install seal is there, the seal last, and the
+  folders left empty. Both are dry run by default. `AGENTS.md` and `CLAUDE.md`
+  are never deleted. This revises ADR-019; what it promised stands.
+- **Reason:** Measured 2026-12-06: `uninstall` was 840 lines of code and tests,
+  and each of its parts already existed in the two commands — the removal of a
+  block in `lib/marks.mjs`, the check outside the marks in `lib/propagate.mjs`,
+  the managed folders and the marked files in `sync-global`. Its one piece of
+  its own, naming the files seeded from a mould, had removed nothing since the
+  `rules` family was retired (2026-09-17).
+- **Rejected:** keeping a separate command as a thin wrapper over the two — a
+  third entry point to document for no behaviour of its own.
