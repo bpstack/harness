@@ -143,7 +143,7 @@ publication, authorisation and idempotence checks. It is deployed by
 
 Read **`~/.claude/reference/init-project/gitignore.md`** and act on it **before
 `--apply`**. Ask the owner with the exact pattern in front of them; never edit a
-`.gitignore` unasked, and treat `skills-lock.json` as a separate question.
+`.gitignore` unasked.
 
 ## Step 4 — Ask the owner: the security level, and where the model goes wrong
 
@@ -255,42 +255,20 @@ CI are **facts, not choices**: they belong to the foundations step, not here. An
 entry saying "the build is broken" has to be withdrawn the day someone fixes it,
 and by then it has been quoted as a reason.
 
-## Step 6 — Skills: hand this one to the owner, and wait
+## Step 6 — Skills: hand this one to the owner
 
-🔴 **You do not run this step. Ask for it and stop until you have an answer.**
-Rule 16 requires it and nothing else in the flow triggers it, so skipping it
-here means it never happens.
+🔴 **You do not run this step** (rule 16). Ask the owner to run
+`npx autoskills --dry-run` in **their own terminal**, once dependencies are
+declared. It **proposes**; the owner decides what is installed, or that the
+project uses none.
 
-Ask the owner to run this in **their own terminal**, once dependencies are
-declared:
-
-```bash
-npx autoskills --dry-run
-```
-
-**Why theirs:** `npx` downloads a package (rule 4), and `autoskills` needs
-**Node ≥ 22.6** while an agent session cannot change its own shell's Node. It
-**proposes**; the owner decides what is installed. _Measured on 2026-08-08: one
-backend-patterns skill was installed almost everywhere, and almost nowhere had a
-backend._
-
-🔴 **The request goes at the TOP of your report.** You may finish the later
-steps — none depends on skills.
-
-| Answer                      | What you do                                                     |
-| --------------------------- | --------------------------------------------------------------- |
-| here is the output          | report what it proposed; **the owner decides what goes in**     |
-| this project uses no skills | **accept it and say so.** Rule 16 only bites where skills exist |
-| not now                     | report it as pending, by name, and do not ask again today       |
-
-🔴 **What you may not do is continue as though you had asked.** A step that
-skips itself in silence is worse than one that is missing.
+The request goes **at the top of your report**; the later steps do not wait for
+it. What you may not do is continue as though you had asked.
 
 **Check each proposal against what you read in steps 2 to 4.** The detector
 reads what is declared, not what is used. One that **contradicts** the code is
-reported as **suspect** with the `file:line` that contradicts it — never an
-opinion. It is a reason to look, not a veto: mark it and hand it over, do not
-drop it.
+reported as **suspect** with the `file:line` that contradicts it — a reason to
+look, not a veto.
 
 ## Step 7 — Verify, do not assume
 
