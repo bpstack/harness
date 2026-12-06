@@ -11,17 +11,17 @@ git-ignored `docs/reduction-PLAN.md` (section in brackets).
 
 ## Phases
 
-| Phase | What it produces                                                                   | Depends on |
-| ----- | ---------------------------------------------------------------------------------- | ---------- |
-| 1     | `vocabulary-guard` gone (Paso 1)                                                   | —          |
-| 2     | `uninstall` folded into `--remove` (Paso 2, § 8.2 item 4)                          | —          |
-| 3     | Old marks, `layer2` and `marks-guard` gone (Paso 4, § 8.1–8.2)                     | 2          |
-| 4     | `sync-global` without its five notices and `temperature` (§ 4.1)                   | 2          |
-| 5     | `foundations` without the `pnpm`-without-`run` check; `plugins: []` (§ 4.5, § 4.3) | —          |
-| 6     | `/init-project`, `/propagate`, agents and templates trimmed (§ 8, § 9)             | 3          |
-| 7     | `layer1.md`: § 9.3 indentation and the Node-only line (Paso 3)                     | 1–6        |
-| 8     | Layer 1 refreshed in every project (Paso 3, the sweep)                             | 7          |
-| 9     | README rewritten (§ 9.7), then these two files deleted                             | 1–8        |
+| Phase | What it produces                                                           | Depends on |
+| ----- | -------------------------------------------------------------------------- | ---------- |
+| 1     | `vocabulary-guard` gone (Paso 1)                                           | —          |
+| 2     | `uninstall` folded into `--remove` (Paso 2, § 8.2 item 4)                  | —          |
+| 3     | Old marks, `layer2` and `marks-guard` gone (Paso 4, § 8.1–8.2)             | 2          |
+| 4     | `sync-global` without its five notices and `temperature` (§ 4.1)           | 2          |
+| 5     | `plugins: []` in `lib/format.mjs` (§ 4.3); § 4.5 done in the merged branch | —          |
+| 6     | `/init-project`, `/propagate` and the `security` agent (§ 8, § 9.1)        | 3          |
+| 7     | `layer1.md`: § 9.3 indentation and the Node-only line (Paso 3)             | 1–6        |
+| 8     | Layer 1 refreshed in every project (Paso 3, the sweep)                     | 7          |
+| 9     | README rewritten (§ 9.7), then these two files deleted                     | 1–8        |
 
 **Why this order.** 3 after 2: `lib/uninstall.mjs`, which 2 deletes, uses the
 mark families 3 trims. 4 after 2: both edit `sync-global`. 7 and 8 last among
@@ -39,7 +39,7 @@ Guard and its test deleted, `verify` without it. ADR-040 (proposed).
 ## Phase 2 — `uninstall` → `--remove` ✅ closed
 
 `propagate --remove` and `sync:global --remove` replace `uninstall`, which is
-gone with its tests. ADR-041 (proposed).
+gone with its tests. `ADR-pending:remove-flag` (proposed).
 
 ## Phase 3 — old marks, `layer2`, `marks-guard` ← **current**
 
@@ -50,7 +50,8 @@ gone with its tests. ADR-041 (proposed).
       propagates into the harness itself
 - [ ] Propose file by file; owner's go-ahead
 - [ ] `lib/marks.mjs` without `LEGACY`, `RETIRED`, `inicio|fin`, `language`
-- [ ] `propagate`, `init-project` without the `layer2` pass and `migrates`
+- [ ] `propagate`, `init-project` without the `layer2` pass and `migrates`; in
+      `init-project`, `readTextsIn` now only reads workflows — simplify it
 - [ ] `marks-guard` deleted, with its script and its link in `verify`
 - [ ] The two command notes (§ 8.1, § 8.2) and the README line
 - [ ] ADR revising ADR-014 and item 3 of ADR-031

@@ -65,8 +65,11 @@ deleted.
   (`ADR-pending:<slug>`) instead of a number, and so does every place that cites
   it. **Before the merge into `main`:** give each one the next free number, move
   it to `DECISIONS.md`, fix what `git grep ADR-pending` finds, and delete the
-  file. Holds one entry today, from `refactor/reduce-foundations`:
-  `ADR-pending:pnpm-short-form`, `🔶 proposed`.
+  file. Holds two entries today, both `🔶 proposed`:
+  `ADR-pending:pnpm-short-form` (from `refactor/reduce-foundations`, merged
+  here) and `ADR-pending:remove-flag` (phase 2).
+- **The worktree of `refactor/reduce-foundations`** is merged here, and stays
+  until the owner says to delete it.
 - **The push.** CI runs only on pushes to `main` and on pull requests: this
   branch is not verified by CI until a PR is open.
 
