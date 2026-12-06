@@ -157,3 +157,27 @@ citation uses that name and is updated when the number is given:
   the first `security` report, which the owner reads before pasting.
 - **Rejected:** keeping the question at L2 and L3 only — the agent does the same
   reading the question did, at the moment the list is first needed.
+
+## ADR-pending:environment-node-only — «The environment» applies only to a repo with Node code
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** Layer 1 opens `## The environment` with one line: the section
+  applies only to a repo with Node code — a `package.json` at the root or in a
+  subproject — and without one it does not apply and needs no declared
+  exception. The rules keep their numbers. This revises ADR-030 on where "pnpm
+  only" reaches: it still binds every Node repo, and it no longer reaches a repo
+  that has no Node code.
+- **Reason:** `servesRepo` scaffolds a repo that declares no manager, on the
+  reading that nothing has been chosen yet. That holds for an empty repo, not
+  for one in Python, which received rules 9–11 and had to declare three
+  exceptions to rules about a toolchain it does not use. `foundations` already
+  draws the same line — measured 2026-12-06 on a clone of that Python repo: "8
+  do not apply", and only `.gitattributes` asked for.
+- **Lost:** nothing in code. A repo whose Node code lives in a subproject on
+  another manager still receives "pnpm, never npm"; the condition is the
+  `package.json`, not the manager.
+- **Rejected:** "a `package.json` at the root" as the condition — it misses the
+  repos whose Node code lives only in subfolders: of the three harnessed repos
+  without a root `package.json`, measured 2026-12-06, one keeps it in `backend/`
+  and `frontend/`, and another in a git-ignored subfolder; making `servesRepo`
+  refuse repos without Node — layer 1 has fifteen rules that hold for any repo.

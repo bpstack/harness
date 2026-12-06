@@ -610,6 +610,8 @@
 ## ADR-030 — Node 24, pnpm 10, `.gitattributes`, and pnpm settings in `pnpm-workspace.yaml`
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:environment-node-only — "pnpm only" binds every
+  repo with Node code, and no longer a repo that has none.
 - **Date:** 2026-09-18
 - **Decision:** The harness pins its toolchain and repository conventions as
   follows:
