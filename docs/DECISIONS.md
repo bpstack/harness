@@ -245,6 +245,9 @@
 ## ADR-014 — Mark grammar: one block per family, two languages, and rejection of ambiguity
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:english-marks-only — only the English `layer1`
+  marks are read now; the grammar, one block per family and refusing what does
+  not pair, stands.
 - **Date:** 2026-08-29
 - **Decision:** A harnessed file may contain at most **one block per mark
   family**. The parser recognises both the old Spanish keys (`capa1`, `capa2`)
@@ -624,6 +627,8 @@
   schedule. The other six stay, with their limits unchanged.
 - **Revised by:** ADR-040 — item 4, `vocabulary-guard`, left `verify`: the words
   it watched were not being written.
+- **Revised by:** ADR-pending:english-marks-only — item 3, `marks-guard`, is
+  gone: no project carries an old-language mark or an unmanaged family.
 - **Date:** 2026-09-18
 - **Decision:** The repo keeps five dedicated guards plus two standard checks in
   `verify`:

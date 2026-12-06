@@ -58,3 +58,32 @@ citation uses that name and is updated when the number is given:
   `rules` family was retired (2026-09-17).
 - **Rejected:** keeping a separate command as a thin wrapper over the two — a
   third entry point to document for no behaviour of its own.
+
+## ADR-pending:english-marks-only — The marks are read in English only, `layer1` the one family, and `marks-guard` goes
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `lib/marks.mjs` reads one family, `layer1`, with `start` and
+  `end`. The Spanish keys (`capa1`, `capa2`), the `inicio`/`fin` delimiters, the
+  `layer2` family and the list of retired families (`rules`/`reglas`,
+  `repairs`/`reparaciones`) are no longer read. `propagate` and `init-project`
+  lose the pass that removed a `layer2` block and the note that reported a
+  migration from Spanish. `marks-guard` is deleted, with its test, its script
+  and its link in `verify`. This revises ADR-014 — the grammar stays, one
+  language instead of two — and item 3 of ADR-031.
+- **Reason:** Measured 2026-12-06 over the 18 harnessed projects and this repo:
+  no Spanish key outside this repo's test fixtures, and `layer2` only in this
+  repo's own `AGENTS.md`, taken out by hand. The retired marks still in 14 files
+  of 8 projects (`reglas:inicio`, `reparaciones:inicio/fin`) were already inert
+  to `propagate`; they stay as plain text, which the owner may delete. Both of
+  the guard's questions — a family nobody manages, marks left in the old
+  language — are closed by the same measurement, and it fell over on a broken
+  symlink inside a Flutter project. A dry `propagate` over every project gave
+  the same output before and after, and the one file it updates came out byte
+  for byte the same.
+- **Lost:** a file that still carried `capa1:inicio` would no longer be seen as
+  harnessed, and `propagate` would graft a second layer 1 above it. Measured:
+  none exists.
+- **Rejected:** keeping the Spanish reader "just in case" — code that reads a
+  format nobody writes, with tests to keep it alive; keeping only the half of
+  `marks-guard` that looks for invented families — in this repo only `AGENTS.md`
+  and the test fixtures carry marks.
