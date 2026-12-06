@@ -31,17 +31,19 @@ by file and **stop for the owner's go-ahead** before editing. Phase 4 is merged,
 so `agents/security.md` is free to edit. **The only session that commits on this
 branch.**
 
-**Session B — the machines, no commits.** What the plan keeps off the order
-(ROADMAP, «Off the order»), plus phase 4's leftovers:
+**Session B — the machines, no commits.** ❓ 1–4 (plan § 7, § 7.1): the Markdown
+formatting hooks. ❓ 3 is a read of the hooks reference; 1, 2 and 4 are measured
+on each machine. They are each machine's configuration and do not depend on
+installing the harness. ❓ 5–6 wait for the end (see «Blocked»).
 
-1. 🔴 **First, before session A edits anything:** the owner re-installs from
-   this clone, `pnpm run sync:global --dest <home> --apply` — the deployed
-   agents still carry `temperature`, and `sync:check` reports them drifted.
-   `sync-global` reads the working tree, so a deploy while session A has files
-   half edited ships them half edited. Dry run first.
-2. ❓ 1–4 (plan § 7, § 7.1): the Markdown formatting hooks. ❓ 3 is a read of
-   the hooks reference; 1, 2 and 4 are measured on each machine.
-3. ❓ 5–6 once the owner upgrades opencode (see «Blocked»).
+🔴 **Nothing is installed on any machine until the reduction ends.** Phase 6
+changes again what `sync-global` installs, so installing now means installing
+twice. Until then `sync-global` runs only with `--dest` in a scratch folder, and
+`propagate` and `init-project` only on `git clone --local` copies (plan § 2).
+What is installed today is behind but harmless: two report notes the code no
+longer prints, and a `temperature` neither tool applies. `sync:check` reports it
+drifted until the install. Besides, `sync-global` reads the working tree, so a
+deploy while session A has files half edited would ship them half edited.
 
 Session B proposes; **the owner installs and configures** (rule 4). It writes
 its results only in the ❓ table at the top of the plan and in its § 6 and § 7,
@@ -99,7 +101,10 @@ deleted.
   requests: nothing on this branch has been verified by CI yet.
 - **Before the merge into `main`:** give each pending ADR the next free number,
   move it to `DECISIONS.md`, fix what `git grep ADR-pending` finds, delete
-  `DECISIONS-pending.md`, and delete this file and `ROADMAP.md`.
+  `DECISIONS-pending.md`, and delete this file and `ROADMAP.md`. Then **the one
+  install**, on each of the three machines:
+  `pnpm run sync:global --dest <home>`, dry first, then `--apply`; and
+  `sync:check` clean after it.
 
 ## Watch out for this
 
@@ -123,7 +128,8 @@ deleted.
   protocol)** need opencode upgraded, and the AI installs nothing (rule 4). The
   owner upgrades with the standalone installer, never `npm i -g`; then
   `opencode debug agents` is compared with
-  `.local/opencode-debug-agents-2.2.5.json`.
+  `.local/opencode-debug-agents-2.2.5.json`. **Measured after the install at the
+  end**: opencode has to read the real installed agents, and the final ones.
 - **Phase 4, checks left open.**
   - ❓ That opencode V2 stores `request.body` without sending it was read at
     `v2.4.5` in an earlier session; it was not re-measured when phase 4 was
@@ -134,6 +140,3 @@ deleted.
     and nothing warns any more. On Ubuntu:
     `grep -n external_directory ~/.config/opencode/opencode.json` and
     `grep -n -i context7 ~/.config/opencode/opencode.json ~/.claude.json`.
-  - After the merge, each machine re-runs
-    `pnpm run sync:global --dest <home> --apply`: the deployed agents still
-    carry `temperature`, and `sync:check` reports them drifted until then.
