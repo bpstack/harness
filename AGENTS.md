@@ -36,8 +36,8 @@ would win in silence.
 ## Before doing anything
 
 1. [`README.md`](./README.md) — what it does and the opinions it imposes.
-2. [`layer1.md`](./layer1.md) above the `---` — the two questions a rule has to
-   pass before it is written.
+2. [`layer1.md`](./layer1.md) above the `---` — the three questions a rule has
+   to pass before it is written.
 3. [`reference/traps.md`](./reference/traps.md) — **before touching the
    environment**. It is the only one that prevents an error rather than
    explaining it afterwards.
