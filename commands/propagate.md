@@ -65,13 +65,6 @@ you do next depends on which**:
 | `update`          | the file already had marks; their contents were refreshed  | no            |
 | `graft`           | the file had **no marks**: layer 1 went in under the title | 🔴 **yes**    |
 
-A line may also carry one of two notes, and neither needs a decision from you:
-
-- **`migrates from the old language`** — the marks themselves rewritten from an
-  older Spanish key to the English one, body included.
-- **`removes the stack layer 2`** — an old per-stack block, which the harness no
-  longer ships, taken out whole.
-
 Then apply:
 
 ```bash

@@ -22,7 +22,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   plan,
-  planRemoval,
   planRemovals,
   summarize,
   UPDATE,
@@ -120,10 +119,7 @@ export function render(
   const lines = [];
   for (const r of results) {
     const tag = r.violation ? 'REFUSED' : LABEL[r.action];
-    const note =
-      (r.removed ? '  (removes the stack layer 2)' : '') +
-      (r.migrates ? '  (migrates from the old language)' : '');
-    lines.push(`  ${tag}  ${r.path}${note}`);
+    lines.push(`  ${tag}  ${r.path}`);
     if (r.violation) {
       lines.push(
         r.violation.reason
@@ -150,8 +146,7 @@ export function render(
   const s = summarize(results);
   lines.push(
     '',
-    `${s.update} to update, ${s.graft} to graft, ${s.skip} already current` +
-      (s.migrates ? `, ${s.migrates} migrating language` : ''),
+    `${s.update} to update, ${s.graft} to graft, ${s.skip} already current`,
   );
   if (s.unsafe) {
     lines.push(
@@ -245,8 +240,6 @@ if (process.argv[1] && process.argv[1].endsWith('propagate.mjs')) {
 
   const { files, missing, absent, skipped, harness } = collect(paths);
 
-  // Layer 1 first, then the stack layer 2 is taken out of the result,
-  // so one pass produces one write per file rather than two.
   const body = layer1Body();
   const results = [];
   const notices = [];
@@ -263,16 +256,7 @@ if (process.argv[1] && process.argv[1].endsWith('propagate.mjs')) {
     const formatted = async (t) =>
       t && hadConfig ? (await format(t)).trim() : t;
 
-    const [first] = plan([file], 'layer1', await formatted(body));
-    const gone = first.violation ? null : planRemoval(first.next, 'layer2');
-    results.push({
-      ...first,
-      next: gone?.next ?? first.next,
-      removed: gone?.removed ?? false,
-      // A removal alone is still a change to the file.
-      action: first.action === SKIP && gone?.removed ? UPDATE : first.action,
-      violation: first.violation ?? gone?.violation ?? null,
-    });
+    results.push(...plan([file], 'layer1', await formatted(body)));
   }
 
   console.log(render(results, missing, { apply, skipped, absent, harness }));

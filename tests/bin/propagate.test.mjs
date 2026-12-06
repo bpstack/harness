@@ -154,8 +154,9 @@ test('a repo the generator set up hears nothing about them', () => {
   assert.doesNotMatch(call(CLI, ['--apply', dir]), /nothing here creates/);
 });
 
-// The harness is not a project: pointing propagate at it would strip its own
-// layer 2 block (seen in a dry run on 2026-09-17).
+// The harness is not a project: pointing propagate at it would have stripped its own
+// layer 2 block (seen in a dry run on 2026-09-17), and it is the source of
+// layer 1, not a copy of it.
 test('🔴 the harness itself is refused, and the run fails', () => {
   let out = '';
   let code = 0;

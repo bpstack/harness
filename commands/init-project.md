@@ -69,10 +69,9 @@ warning about `CLAUDE.md` or files git would ignore.
 If the project already has an `AGENTS.md`, **the run continues and the report
 gains a `layers` line** saying what happened to that file: `graft` when layer 1
 was added, `update` when it was refreshed, `already current` when neither,
-`REFUSED` when its marks cannot be read — plus `(removes the stack layer 2)` or
-`(migrates from Spanish)` when an old block is cleaned up. **Everything outside
-the marks comes out byte for byte identical**, and the rest of the steps below
-run exactly as they do on a first write.
+`REFUSED` when its marks cannot be read. **Everything outside the marks comes
+out byte for byte identical**, and the rest of the steps below run exactly as
+they do on a first write.
 
 ## Step 2 — Read the project before writing about it
 

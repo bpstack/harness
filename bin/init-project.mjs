@@ -8,8 +8,7 @@
 // **Dry-run by default.** Nothing is written without `--apply`.
 //
 // 🔴 It does not overwrite an existing AGENTS.md. When one is already there,
-// this refreshes layer 1 in place and removes a stack layer 2 — the same plan
-// `propagate` uses — and leaves everything outside the marks byte for byte
+// this refreshes layer 1 in place — the same plan `propagate` uses — and leaves everything outside the marks byte for byte
 // identical. That file is the project's, and a generator that replaces it
 // destroys the one section nobody can regenerate — what the model gets wrong
 // with *this* code. The rest of the flow (foundations, CLAUDE.md,
@@ -29,14 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { formatterFor } from '../lib/format.mjs';
-import {
-  plan,
-  planRemoval,
-  renderBlock,
-  SKIP,
-  UPDATE,
-  GRAFT,
-} from '../lib/propagate.mjs';
+import { plan, renderBlock, SKIP, UPDATE, GRAFT } from '../lib/propagate.mjs';
 import { foundations, readCi } from '../lib/foundations.mjs';
 import { ruleTitles, citations, renderCitations } from '../lib/citations.mjs';
 import { detectPackageManager, servesRepo } from '../lib/detect.mjs';
@@ -271,8 +263,6 @@ export function report({
   nested = [],
   existed = false,
   layerAction = SKIP,
-  layerMigrates = false,
-  layerRemoves = false,
   layerViolations = [],
 }) {
   const lines = [
@@ -289,11 +279,7 @@ export function report({
       : { [SKIP]: 'already current', [UPDATE]: 'update', [GRAFT]: 'graft' }[
           layerAction
         ];
-    lines.push(
-      `layers    ${label}` +
-        (layerMigrates ? ' (migrates from Spanish)' : '') +
-        (layerRemoves ? ' (removes the stack layer 2)' : ''),
-    );
+    lines.push(`layers    ${label}`);
   }
 
   // 🔴 **After the plan, and whether anything is written or not.** These are
@@ -466,24 +452,9 @@ Evidence: ${manager.evidence}. Nothing was written.`,
     'layer1',
     await asBlock(layer1Body()),
   );
-  const layerResults = [settled];
   if (!settled.violation) out = settled.next;
-  // The stack layer 2 is retired, so a block of it is taken out.
-  const gone = settled.violation ? null : planRemoval(out, 'layer2');
-  if (gone?.violation)
-    layerResults.push({ ...settled, violation: gone.violation });
-  if (gone?.removed) out = gone.next;
-  const layerRemoves = gone?.removed ?? false;
-  const layerViolations = layerResults.filter((r) => r.violation);
-  // The more disruptive of the two is what gets reported when both fired:
-  // `graft` adds a block that was not there and `update` only refreshes one,
-  // so saying "update" while a whole section was grafted in understates what
-  // happened to the file. 🔴 Not "the first that is not skip": layer 1 is
-  // planned first, and that order alone decided the label.
-  const layerAction =
-    [GRAFT, UPDATE].find((a) => layerResults.some((r) => r.action === a)) ??
-    (layerRemoves ? UPDATE : SKIP);
-  const layerMigrates = layerResults.some((r) => r.migrates);
+  const layerViolations = settled.violation ? [settled] : [];
+  const layerAction = settled.action;
 
   // The pointer is written because it is the only shape that works in every
   // session, not because `AGENTS.md` is unreadable without it.
@@ -556,8 +527,6 @@ Evidence: ${manager.evidence}. Nothing was written.`,
       nested,
       existed,
       layerAction,
-      layerMigrates,
-      layerRemoves,
       layerViolations,
     }),
   );
