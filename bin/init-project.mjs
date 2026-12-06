@@ -411,16 +411,6 @@ Evidence: ${manager.evidence}. Nothing was written.`,
 
   const workflows = readTextsIn(['.github', 'workflows'], /\.ya?ml$/);
 
-  // Where a `pnpm <script>` without `run` does damage: the workflows that run
-  // it, and the documents that teach someone to type it. Two levels, not a
-  // recursive walk — this runs in someone else's repo and a sweep of
-  // `node_modules` is not a favour.
-  const shortFormSources = [
-    ...workflows,
-    ...readTextsIn([], /\.md$/),
-    ...readTextsIn(['docs'], /\.md$/),
-  ];
-
   const nested = nestedClaudeFiles(dir);
 
   const found = foundations({
@@ -434,7 +424,6 @@ Evidence: ${manager.evidence}. Nothing was written.`,
         return null;
       }
     },
-    sources: shortFormSources,
   });
   const missing = found.missing;
 
