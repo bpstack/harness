@@ -14,22 +14,22 @@ the merge into `main`**, in a commit of their own.
 
 ## State
 
-| What                     | Where                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1, 2, 3, 4, 5 closed |
-| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)                     |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below                  |
-| Pending checks           | ❓ 1–6 at the top of the plan, and phase 4's, in «Blocked» below               |
+| What                     | Where                                                                   |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 6 closed |
+| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)              |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below           |
+| Pending checks           | ❓ 1–6 at the top of the plan, and phase 4's, in «Blocked» below        |
 
 ## ⚠️ Start here — two sessions, two kinds of work
 
-**Session A — the repo: phase 6.** `/init-project`, `/propagate` and the agents
-(plan § 8, § 9.1): the rest of § 8.1 and § 8.2, `security` proposing the whole
-`Areas:` list when there is none, `tester` without `pnpm verify*`, and the
-`readTextsIn` simplification left open by phase 3. Measure first, propose file
-by file and **stop for the owner's go-ahead** before editing. Phase 4 is merged,
-so `agents/security.md` is free to edit. **The only session that commits on this
-branch.**
+**Session A — the repo: phase 7.** `layer1.md` (ROADMAP). Before it, the two § 9
+fixes the plan accepted and no ROADMAP row holds: `gitignore.md` (§ 9.4: the
+sentence said twice, the three-part header) and `templates/README.md` (§ 9.5:
+the false «updated by the harness»); § 10.3 puts them before `layer1.md`. Ask
+the owner whether they open phase 7 or go on their own. Measure first, propose
+file by file and **stop for the owner's go-ahead** before editing. **The only
+session that commits on this branch.**
 
 **Session B — the machines, no commits.** ❓ 1–4 (plan § 7, § 7.1): the Markdown
 formatting hooks. ❓ 3 is a read of the hooks reference; 1, 2 and 4 are measured
@@ -88,10 +88,10 @@ deleted.
 
 ## Waiting on the owner
 
-- **Seven ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
+- **Eight ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
   `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
-  `english-marks-only`, `no-temperature`, `no-permission-notice` and
-  `no-context7-notice`. Only the owner accepts them.
+  `english-marks-only`, `no-temperature`, `no-permission-notice`,
+  `no-context7-notice` and `no-areas-question`. Only the owner accepts them.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
