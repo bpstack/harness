@@ -228,6 +228,15 @@ test('an MCP server reaches both dialects, and a bad name is refused', () => {
   assert.throws(() => forOpencode(front, 'b'), /mcp server/);
 });
 
+// Every warning lands in «What does not travel» on each install: one that
+// says nothing true is noise that teaches the owner to skip the list.
+test('a plain agent or command gives opencode nothing to warn about', () => {
+  const front = { name: 'a', description: 'd', kind: 'agent', tools: 'read' };
+  assert.deepEqual(forOpencode(front, 'b').warnings, []);
+  const command = { ...front, kind: 'command' };
+  assert.deepEqual(forOpencode(command, 'b').warnings, []);
+});
+
 // 🔴 The bug this encodes: omitting the block when there is no bash left bash
 // ALLOWED — the opposite of what the source declares.
 test('no bash in the source means bash is denied', () => {
