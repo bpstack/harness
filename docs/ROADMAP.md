@@ -38,8 +38,8 @@ Guard and its test deleted, `verify` without it. ADR-040 (proposed).
 
 ## Phase 2 — `uninstall` → `--remove` ← **current**
 
-- [ ] Re-measure the dependencies of `bin/uninstall.mjs` and `lib/uninstall.mjs`
-      — _delegable; produces the file-by-file proposal_
+- [x] Re-measure the dependencies of `bin/uninstall.mjs` and `lib/uninstall.mjs`
+      — _matches the plan; 17 tests, not 16_
 - [ ] Owner's go-ahead on the proposal
 - [ ] `sync:global --dest D --remove [--apply]`, with its tests ported
 - [ ] `propagate <repos> --remove [--apply]`, with its tests ported

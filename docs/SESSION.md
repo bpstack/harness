@@ -22,10 +22,9 @@ the merge into `main`**, in a commit of their own.
 
 ## ⚠️ Start here
 
-1. **Phase 2 of the roadmap — `uninstall` → `--remove`.** Re-measure its
-   dependencies (plan, «Paso 2») before proposing anything: the measurement is
-   from 2026-12-06 and step 1 has landed since. A good first delegation (see
-   below).
+1. **Phase 2 of the roadmap — `uninstall` → `--remove`.** Its dependencies were
+   re-measured after step 1 and match the plan («Paso 2»), with one correction:
+   the uninstall test files hold **17** tests, not 16.
 2. Propose the change file by file, **and stop for the owner's go-ahead** before
    editing.
 
@@ -36,9 +35,11 @@ The owner's instruction: whatever can be delegated goes to **opencode with Qwen
 deleted.
 
 - **Model:** `opencode-go/qwen3.8-flash` (from `opencode models`, 2026-12-06).
-- **How:** from the repo root,
-  `opencode run -m opencode-go/qwen3.8-flash --title "<task>" "<prompt>"`. No
-  `--auto`: it approves every permission not explicitly denied.
+- **How:** from the repo root, with the prompt in a file under
+  `.local/reports/`,
+  `opencode run -m opencode-go/qwen3.8-flash --title "<task>" "$(cat <prompt-file>)" < /dev/null`.
+  No `--auto`: it approves every permission not explicitly denied. A measuring
+  task took about 13 minutes: give it a `timeout` of 15 or more.
 - **What is delegated:** measuring and gathering — who imports or names a file,
   line counts, `grep` sweeps, listing tests that cover something — and first
   drafts of small text fixes (plan § 9).
@@ -50,8 +51,10 @@ deleted.
 - **Checked before use:** the commands the report names are run again here, and
   a figure that does not reproduce is not used (rule 1). **Then the report is
   deleted.**
-- ❓ **First delegation:** check whether `opencode run` without `--auto` stops
-  on a permission prompt. If it does, start with read-only tasks.
+- **What the first delegation showed (2026-12-06):** it did not stop on any
+  permission prompt, and it wrote only its report. Its figures were right except
+  one: it searched test names in single quotes only and missed one in double
+  quotes. **Its counts are re-run, not trusted.**
 
 ## Waiting on a decision
 
