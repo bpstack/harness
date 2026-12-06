@@ -16,20 +16,20 @@ the merge into `main`**, in a commit of their own.
 
 | What                     | Where                                                                   |
 | ------------------------ | ----------------------------------------------------------------------- |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 6 closed |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 7 closed |
 | Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)              |
 | Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below           |
 | Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below        |
 
 ## ⚠️ Start here
 
-**Next: phase 7, `layer1.md`** (ROADMAP). Measure first, propose file by file
-and **stop for the owner's go-ahead** before editing. **The only session that
-commits on this branch.**
+**Next: phase 8, the sweep** (ROADMAP). It writes into every project: **propose
+it and stop for the owner's go-ahead** before any `--apply` against a real repo.
+**The only session that commits on this branch.**
 
-The § 9 fixes that § 10.3 puts before `layer1.md` are all done, in phase 5:
-`gitignore.md` (`78fef38`), `templates/README.md` (`b8cc9ba`) and `tester`
-(`f31a793`).
+Phase 7 was rehearsed on 18 `git clone --local` copies: `propagate --apply` gave
++7 −3 in 16 of them, the new block and nothing else; the other two are the two
+the baseline already had to update, and carry that refresh as well.
 
 🔴 **Nothing is installed on any machine until the reduction ends.** Phase 6
 changes again what `sync-global` installs, so installing now means installing
@@ -78,10 +78,11 @@ deleted.
 
 ## Waiting on the owner
 
-- **Eight ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
+- **Nine ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
   `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
   `english-marks-only`, `no-temperature`, `no-permission-notice`,
-  `no-context7-notice` and `no-areas-question`. Only the owner accepts them.
+  `no-context7-notice`, `no-areas-question` and `environment-node-only`. Only
+  the owner accepts them.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
