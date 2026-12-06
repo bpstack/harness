@@ -2,11 +2,11 @@
 
 A reusable foundation for AI projects: rules, agents, templates, and commands.
 
-> **Status: early.** The generator, `propagate`, `sync-global` and `uninstall`
-> work and are tested. The scaffolding this repo demands of every project it
-> sets up is applied to itself: pinned Node, pnpm, LF line endings, and CI from
-> the first commit. **If it cannot start itself correctly, it has no business
-> starting anything else.**
+> **Status: early.** The generator, `propagate` and `sync-global` work and are
+> tested. The scaffolding this repo demands of every project it sets up is
+> applied to itself: pinned Node, pnpm, LF line endings, and CI from the first
+> commit. **If it cannot start itself correctly, it has no business starting
+> anything else.**
 
 ## What it does, in one pass
 
@@ -113,8 +113,8 @@ asking the questions the raw script cannot.
 
 - **`pnpm run propagate ../a-project`** — refresh layer 1 after it changes here.
   `--apply` to write; without it, shows what would change.
-- **`pnpm run uninstall ../a-project`** — take the harness back out. See
-  [Taking it out again](#taking-it-out-again).
+- **`pnpm run propagate --remove ../a-project`** — take the harness back out.
+  See [Taking it out again](#taking-it-out-again).
 - **`pnpm run sync:check`** — has the deployed global copy drifted from step 1?
 
 ## Verify
@@ -132,32 +132,35 @@ locally passes on the runner.
 ## Taking it out again
 
 ```bash
-pnpm run uninstall ../a-project              # what would go
-pnpm run uninstall --apply ../a-project
-pnpm run uninstall --global --dest <folder> [--apply]
+pnpm run propagate --remove ../a-project            # what would go
+pnpm run propagate --remove --apply ../a-project
+pnpm run sync:global --dest <folder> --remove [--apply]
 ```
 
 🔴 **This exists because installing something you cannot remove turns a trial
-into a commitment.** It is the inverse of `propagate` and of `sync-global`, and
-it leans on what those already built: the block marks in a project, and the
-harness mark on every deployed agent and command.
+into a commitment.** It is `propagate` and `sync-global` run backwards, and it
+leans on what those already built: the block marks in a project, and the harness
+mark on every deployed agent and command.
 
-**In a project**, the marked blocks leave the `AGENTS.md` and everything outside
-them stays byte for byte — the same promise, read backwards. **The file itself
-is never deleted**: layer 3 was written by a person, and no generator can put it
-back. **`CLAUDE.md` is never deleted either**: it is one line, and removing it
-would change how Claude Code loads what remains in `AGENTS.md` — a decision
-belonging to whoever owns the repo, not to an uninstaller.
+**In a project**, the layer 1 block leaves the `AGENTS.md` and everything
+outside it stays — the same promise, read backwards, checked on the real file
+before anything is written. **The file itself is never deleted**: the rest was
+written by a person, and no generator can put it back. **`CLAUDE.md` is never
+deleted either**: it is one line, and removing it would change how Claude Code
+loads what remains in `AGENTS.md` — a decision belonging to whoever owns the
+repo, not to this tool. A repo that moved to another package manager can still
+be cleaned.
 
-**With `--global`**, the agents and commands that carry the harness mark, the
-install seal, and — only when the seal is there — the files under
+**On a machine**, `sync:global --remove` takes the agents and commands that
+carry the harness mark — in both tools, whether or not opencode is installed —
+the install seal, and — only when the seal is there — the files under
 `~/.claude/reference/` that this clone still ships. **With neither mark nor seal
 it removes nothing** and says so: there is no way to tell our files from yours,
 and guessing is not an option.
 
 📌 **Files this harness has a mould for but never generates** — the CI workflow,
-`README`, `ROADMAP`, `TODO` and the two under `docs/` — are **named and left**.
-They came from a mould once; what is written in them since is the project's.
+`README`, `ROADMAP`, `TODO` and the two under `docs/` — are **left alone**. They
+came from a mould once; what is written in them since is the project's.
 
 ⚠️ **What it cannot know:** whether somebody edited **inside** the marks,
 against the instruction the marks themselves carry. That edit goes with the
@@ -169,7 +172,7 @@ nothing is written without `--apply`, and the dry run prints what disappears.
 - **[`agents/`](./agents/)** — reusable subagent prompts (`architect`,
   `reviewer`, `security`, `tester`). They are written in a neutral format and
   deployed by `sync-global` to the folder each tool reads. They carry the
-  harness mark so `uninstall --global` can identify them.
+  harness mark so `sync:global --remove` can identify them.
 - **[`commands/`](./commands/)** — reusable agent commands (`init-project`,
   `propagate`, `before-commit`, `commit-all`, `find-dead-code`, `write-docs`).
   Like the agents, they are neutral source files that `sync-global` deploys to

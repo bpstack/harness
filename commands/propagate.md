@@ -21,6 +21,9 @@ harness itself.
 second set of rules next to the project's own, and those two have never met.
 That reconciliation is this command.
 
+📌 **Asked to take the harness out instead?** Steps 0 and 1 still apply; then go
+to [Taking it out](#taking-it-out) and skip the rest.
+
 ## Step 0 — Is there a Node to run it with?
 
 Run `node -v` before anything else. The script is a Node script, and a session
@@ -224,6 +227,23 @@ commit yourself or ask me to»_. Rule 6 still holds for the rest of the work.
 🔴 **The rules are not live in this session.** Both harnesses read agents and
 commands at session start, so what was just written applies from the next
 restart. Say so at the end.
+
+## Taking it out
+
+Only when the owner asked for it. Dry first, as always:
+
+```bash
+node <harness>/bin/propagate.mjs --remove <project>
+node <harness>/bin/propagate.mjs --remove --apply <project>
+```
+
+The layer 1 block leaves `AGENTS.md`; **nothing outside it changes**, and the
+script refuses a file where it would. `AGENTS.md` and `CLAUDE.md` both stay:
+what remains in them is the project's. There is nothing to reconcile. Confirm
+with `git diff` that only the block went, and leave it uncommitted.
+
+The copy on the machine is not this command's: it comes out with
+`sync:global --dest <folder> --remove`, which the owner runs.
 
 ## Output
 

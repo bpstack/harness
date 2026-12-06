@@ -49,7 +49,7 @@ const keyFor = (dest, dir) => relative(dest, dir).split(sep).join('/');
 // The install seal: which version is on this machine, since when, for which
 // tools, and where the clone is — the commands find the scripts through
 // `source`.
-export const SEAL = join('.claude', 'harness', 'install.json');
+const SEAL = join('.claude', 'harness', 'install.json');
 
 // The clone's commit, marked `-dirty` when it has uncommitted changes: a seal
 // must not claim a clean version it was not installed from.

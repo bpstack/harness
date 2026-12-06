@@ -28,8 +28,7 @@
     "sync:check": "node bin/sync-global.mjs --check",
     "asvs:check": "node bin/asvs-update.mjs",
     "asvs:update": "node bin/asvs-update.mjs --apply",
-    "asvs:age": "node bin/asvs-age.mjs",
-    "uninstall": "node bin/uninstall.mjs"
+    "asvs:age": "node bin/asvs-age.mjs"
   },
   "devDependencies": {
     "prettier": "3.9.6"

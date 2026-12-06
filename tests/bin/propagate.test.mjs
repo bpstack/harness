@@ -210,3 +210,22 @@ test('--remove reaches a repo on another package manager', () => {
 test('🔴 --remove refuses the harness itself', () => {
   assert.match(call(CLI, ['--remove', REPO]), /is the harness itself/);
 });
+
+// 🔴 A command nobody is told about is a command nobody has. Taking the
+// harness out is what makes trying it reversible, and on 2026-09-07 the old
+// uninstall appeared in neither the README nor AGENTS.md.
+test('--remove is documented where someone would look', () => {
+  const readme = readFileSync(join(REPO, 'README.md'), 'utf8');
+  const agents = readFileSync(join(REPO, 'AGENTS.md'), 'utf8');
+  for (const [name, text] of [
+    ['README.md', readme],
+    ['AGENTS.md', agents],
+  ]) {
+    assert.match(text, /--remove/, `${name} does not mention --remove`);
+  }
+  assert.match(readme, /propagate --remove/);
+  assert.match(readme, /sync:global --dest <folder> --remove/);
+  // And the README says the two things that decide whether it is safe to run.
+  assert.match(readme, /never deleted/i);
+  assert.match(readme, /With neither mark nor seal\s+it removes nothing/);
+});
