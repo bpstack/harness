@@ -82,11 +82,12 @@ after.
 
 ## Phase 7 — `layer1.md` ✅ closed
 
-`36b9d06`…`a818230`. The notes of rules 10 and 16 are indented under their rule,
+`36b9d06`…`1d8e818`. The notes of rules 10 and 16 are indented under their rule,
 and `## The environment` opens with a line limiting it to repos with Node code
 (`ADR-pending:environment-node-only`, revising ADR-030). The harness's own
 `AGENTS.md` block was copied by hand, and its reading list now counts three
-questions, not two. Added by the owner: rule 16 only reminds the developer to
-run `npx autoskills`; the lock, its `init-project` warning and its guide section
-are gone (`ADR-pending:skills-autoskills-only`, revising ADR-005 and part of
+questions, not two. Added by the owner: rule 16 says the developer runs
+`npx autoskills` and that `.claude/` and `.agents/` stay git-ignored; the lock,
+its `init-project` warning and its guide section are gone
+(`ADR-pending:skills-autoskills-only`, revising ADR-005 and the lock sentence of
 ADR-008).

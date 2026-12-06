@@ -17,7 +17,7 @@ the merge into `main`**, in a commit of their own.
 | What                     | Where                                                                   |
 | ------------------------ | ----------------------------------------------------------------------- |
 | Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 7 closed |
-| Commits                  | 58 ahead of `main` at the close of phase 7, none pushed, no upstream    |
+| Commits                  | 62 ahead of `main` at the close of phase 7, none pushed, no upstream    |
 | Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)              |
 | Detailed plan            | `docs/reduction-PLAN.md` — git-ignored; phase 8's data in `.local/`     |
 | Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below        |
@@ -27,23 +27,7 @@ list loaded.
 
 ## ⚠️ Start here
 
-### 1. One decision first: what ADR-008 still says about the skills folders
-
-`ADR-pending:skills-autoskills-only` drops from layer 1 both the lock and "the
-skills folders are git-ignored", and its _Rejected_ line says the same reasoning
-holds for the folders. But it is written as revising **only** ADR-008's lock
-sentence, and the `Revised by` note on ADR-008 says "the rest of this decision
-stands". So ADR-008 still decides "`.claude/` and `.agents/` are git-ignored"
-and still rejects versioning them, while nothing in the harness says so any more
-and the new ADR argues against it. **The record contradicts itself.**
-
-**Recommendation:** widen the revision to ADR-008's folders sentence and its
-_Rejected_ item about versioning them; the measuring part of ADR-008 stands. Two
-text edits, in `DECISIONS.md` (the `Revised by` note) and in
-`DECISIONS-pending.md` (the _Decision_ line). **Waiting on the owner;** it does
-not touch `layer1.md`, so it does not block the sweep.
-
-### 2. Phase 8, the sweep
+### 1. Phase 8, the sweep
 
 It writes into the real projects: **propose it and stop for the owner's go-ahead
 before any `--apply` against a real repo.** `layer1.md` is final for this
@@ -64,9 +48,11 @@ and are gone):
 2. Rehearse again on fresh copies: `git clone --local <repo> <scratch>/<repo>`,
    then `pnpm run propagate <the copies>` dry and with `--apply`, and
    `git diff --shortstat` in each copy.
-3. **Expected:** +9 −10 in 16 repos, the layer 1 block only (the Node line, the
-   indented notes of rules 10 and 16, the new rule 16). One repo +14 −12: it
-   also carries a refresh it already had pending (the newer text of rule 2).
+3. **Expected:** +11 −10 in 16 repos, the layer 1 block only — the Node line,
+   the indented notes of rules 10 and 16, and the new rule 16 (autoskills, and
+   `.claude/` and `.agents/` git-ignored). One repo +16 −12: it also carries a
+   refresh it already had pending (the newer text of rule 2). A dry run after
+   the `--apply` reports all 18 copies current.
 
 **The sweep itself, once approved:** `pnpm run propagate <repo>... --apply` from
 this repo; check `git diff` in each; then one commit per repo,
@@ -87,21 +73,25 @@ passes in all 14 that could be measured.** Three already fail today on lines
 outside the block — not the sweep's doing. Three have no root `node_modules` and
 were not measured.
 
-**Layer 2 the sweep leaves stale** — the owner's prose: point it out, never edit
-it (`.local/phase8-sweep.md` § 11.6):
+**What the sweep leaves for the owner** — their prose and their `.gitignore`:
+point it out, never edit it (`.local/phase8-sweep.md` § 11.6):
 
 - the Python repo's exception table for rules 9–11, unneeded with the Node line;
   it also lacks `.gitattributes`;
 - two repos' declared exceptions for a git-ignored `skills-lock.json`, unneeded
   now;
 - three repos that mention the lock as a rule (one of them as history, which can
-  stay).
+  stay);
+- rule 16 keeps `.claude/` and `.agents/` git-ignored: 12 repos already do
+  (measured with `git check-ignore`); one ignores `.claude/` but versions 19
+  files under `.agents/`, one does not ignore `.agents/`, and three ignore
+  neither — those four have no skills installed.
 
 **Verification:** a dry `propagate` over all of them reports every repo as
 current; in the Python repo the block says the section does not apply;
 `pnpm run verify` here stays green.
 
-### 3. After phase 8
+### 2. After phase 8
 
 Phase 9: the README (plan § 9.7), then the merge preparation under «Waiting on
 the owner».
@@ -118,18 +108,20 @@ edited.
 
 ## What phase 7 did
 
-`36b9d06`…`a59d2c6`, detail in `ROADMAP.md`:
+`36b9d06`…`1d8e818`, detail in `ROADMAP.md`:
 
 - `layer1.md`: the notes of rules 10 and 16 indented; `## The environment` opens
   with a line limiting it to repos with Node code
   (`ADR-pending:environment-node-only`, revising ADR-030).
-- Rule 16 reduced, by the owner's decision, to "the developer runs
-  `npx autoskills`", without the lock, the folders or the global skills note.
-  The `init-project` warning about a hidden lock and its two tests are gone (one
-  could not fail: it looked for "rule 21"), and so is its section in
-  `reference/init-project/gitignore.md`; step 6 of `/init-project` is a short
-  reminder (`ADR-pending:skills-autoskills-only`, revising ADR-005 and part of
-  ADR-008 — see «Start here» 1).
+- Rule 16, by the owner's decision: the developer runs `npx autoskills`, and
+  `.claude/` and `.agents/` stay git-ignored — agents and commands are global
+  here, while Claude Code's docs say to commit most of `.claude/`. The lock and
+  the global skills note are gone; so are the `init-project` warning about a
+  hidden lock and its two tests (one could not fail: it looked for "rule 21"),
+  and the lock's section in `reference/init-project/gitignore.md`; step 6 of
+  `/init-project` is a short reminder. `ADR-pending:skills-autoskills-only`
+  revises ADR-005 whole and only the lock sentence of ADR-008, whose git-ignored
+  folders stand — the record agrees with the rule.
 - The harness's own `AGENTS.md` block copied by hand; its reading list counts
   three questions, not two; the `servesRepo` comment fixed.
 
@@ -156,8 +148,8 @@ deleted.
   14 minutes: give it a `timeout` of 20.
 - **What is delegated:** measuring and gathering — sweeps, line counts, who
   imports or names a file — read-only, in this repo or in the harnessed
-  projects; and first drafts of small text fixes. **Phase 8's re-measuring (step
-  2.1 and 2.2 above) fits; its `--apply` does not.**
+  projects; and first drafts of small text fixes. **Phase 8's re-measuring (its
+  steps 1 and 2 above) fits; its `--apply` does not.**
 - **What is not:** decisions, ADRs, commits, `--apply` against real projects,
   writing anywhere outside this repo, and `.env` or `.private-names`.
 - **The report:** `.local/reports/<phase>-<topic>.md` (`.local` is git-ignored),
@@ -172,7 +164,9 @@ deleted.
 
 ## Waiting on the owner
 
-- **ADR-008 and the skills folders** — «Start here» 1.
+- **This repo does not ignore `.claude/` or `.agents/`**, which rule 16 now asks
+  of every harnessed repo, this one included. Neither folder exists here today;
+  two lines in `.gitignore` would close it. The owner's call.
 - **Ten ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and in
   `DECISIONS-pending.md` `ADR-pending:pnpm-short-form`, `remove-flag`,
   `english-marks-only`, `no-temperature`, `no-permission-notice`,
@@ -234,7 +228,3 @@ deleted.
     and nothing warns any more. On Ubuntu:
     `grep -n external_directory ~/.config/opencode/opencode.json` and
     `grep -n -i context7 ~/.config/opencode/opencode.json ~/.claude.json`.
-- **❓ autoskills and `CLAUDE.md`:** its documentation says it writes an
-  `<!-- autoskills:start/end -->` block into `CLAUDE.md`, which in a harnessed
-  project is a pointer. Not checked on a real project (`.local/phase8-sweep.md`
-  § 11.7).
