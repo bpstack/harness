@@ -325,6 +325,9 @@
 ## ADR-018 — `init-project` reports and offers the foundations a project is missing
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-042 — the `pnpm <script>` without `run` check, added to
+  these foundations later, left them; ADR-012 and `reference/traps.md` keep the
+  warning.
 - **Date:** 2026-09-07
 - **Decision:** When harnessing a project, `init-project` checks whether the
   repo has the basics layer 1 demands and reports what is missing. The checks
@@ -870,6 +873,27 @@
   the private notebook.
 - **Rejected:** keeping it as cheap insurance — it was about 160 lines of code
   and test guarding against something that had stopped happening.
+
+## ADR-042 — `foundations` no longer looks for `pnpm <script>` without `run`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** The check that swept workflows and Markdown for the short form
+  `pnpm <script>` is deleted from `lib/foundations.mjs`, with its tests, and
+  `init-project` no longer reads those files for it. `foundations` runs ten
+  checks instead of eleven. This revises ADR-018; ADR-012 — write
+  `pnpm run verify`, never the short form — stands unchanged.
+- **Reason:** What it prevented is real but narrow: the short form exits 0 on a
+  missing script only on Windows, and only when the name collides with a `cmd`
+  builtin; on the Linux runner it does not happen. The trap is already written
+  where it is read, in `reference/traps.md`. Against that, it was nearly half
+  the file — `git diff --stat` on its removal: 353 lines out across code and
+  tests — and it was noisy: an `init-project` run on a real project on
+  2026-12-06 produced one warning several hundred characters long quoting
+  sentences of its `docs/DECISIONS.md`, because any span between backticks
+  counted as code.
+- **Rejected:** keeping it only for workflows and the `scripts` of
+  `package.json`, without reading prose (about 40 lines) — smaller, but still
+  code watching a case that `traps.md` and ADR-012 already cover.
 
 <!-- Guidance, copied from the harness's DECISIONS template when this file
      was created. **Nothing rewrites it**: it is not a managed block, so
