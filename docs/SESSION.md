@@ -18,8 +18,8 @@ the merge into `main`**, in a commit of their own.
 | ------------------------ | --------------------------------------------------------------------------- |
 | Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 8 closed     |
 | Commits                  | none pushed, no upstream; count them with `git rev-list --count main..HEAD` |
-| Phase 4                  | merged here from `refactor/reduce-sync-global` (`3705edc`)                  |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored; phase 8's data in `.local/`         |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, needed for phase 9                  |
+| Phase 8's leftovers      | `.local/phase8-sweep.md` — git-ignored, names the projects                  |
 | Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below            |
 
 `pnpm run verify` green at the close: 236 tests, the leak guard with the name
@@ -44,16 +44,18 @@ session has files half edited would ship them half edited.
 Detail in `ROADMAP.md`. Layer 1 refreshed in the 17 git repos and the MEGA one;
 one local commit per git repo, `AGENTS.md` only, **none pushed** — each is one
 ahead of its upstream, and two have none. The auto mode refused the `--apply`
-against real repos: the owner ran it with `!`. Per-repo detail, and the
-leftovers under «Waiting on the owner», in `.local/phase8-sweep.md`.
+against real repos: the owner ran it with `!`.
 
-## The finished branches
+**Cleaned at the close, by the owner's word:** the rehearsal clones, phase 2's
+Qwen reports, the worktree `../harness-foundations` and the merged branches
+`refactor/reduce-foundations` and `refactor/reduce-sync-global`. Phase 4 lives
+on here as `3705edc`. `.local/phase8-sweep.md` was cut down to the owner's
+leftovers.
 
-- `refactor/reduce-foundations` and `refactor/reduce-sync-global` are merged
-  here whole. 🔴 **The worktree `../harness-foundations` and both branches stay
-  until the owner says to delete them.**
-- **New ADRs still go to `docs/DECISIONS-pending.md`** as `ADR-pending:<slug>`,
-  never numbered into `DECISIONS.md` until the merge into `main`.
+## ADRs
+
+**New ADRs still go to `docs/DECISIONS-pending.md`** as `ADR-pending:<slug>`,
+never numbered into `DECISIONS.md` until the merge into `main`.
 
 ## Delegating to opencode
 
@@ -94,16 +96,11 @@ deleted.
 - **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
   8 projects are plain text now: deleting them by hand is optional, and the
   owner's.
-- **The Qwen reports** of phase 2 are still in `.local/reports/`: delete them or
-  keep them, the owner's call.
-- **Phase 8's leftovers in the projects** — their prose and their `.gitignore`,
-  pointed out, never edited (`.local/phase8-sweep.md` § 11.5–11.6): two repos
-  cite rule 16 for the lock, which it no longer mentions; one cites a rule 26
-  that no longer exists, as history; two repos' exceptions for a git-ignored
-  lock and the Python repo's for rules 9–11, unneeded now; four repos that do
-  not git-ignore `.claude/` or `.agents/`. That file and `.local/phase8-clones/`
-  are deleted once these are seen.
-- **The push of the 17 sweep commits**, repo by repo.
+- **Phase 8's leftovers in the projects**, listed in `.local/phase8-sweep.md`
+  (deleted when it is empty): the push of the 17 sweep commits, repo by repo;
+  two repos cite rule 16 for the lock, which it no longer mentions; exceptions
+  and `.gitignore` lines the new layer 1 makes unneeded. Their prose: pointed
+  out, never edited by the agent.
 - **The push, with its PR.** CI runs only on pushes to `main` and on pull
   requests: nothing on this branch has been verified by CI yet.
 - **Before the merge into `main`:** give each pending ADR the next free number,
@@ -119,7 +116,9 @@ deleted.
   runs every backticked span as a command. On 2026-12-06 that garbled this file;
   every span failed on its trailing backslash, and `git restore` brought it
   back. Write the text to a file and splice it in instead.
-
+- **The auto mode refuses writes into other repos** (`propagate --apply` on real
+  projects); local commits there passed. Hand the command to the owner to run
+  with `!`.
 - **The plan is not on other machines:** `docs/reduction-PLAN.md` is
   git-ignored, so it exists only where it was written — and so does
   `.local/phase8-sweep.md`: **phase 8's leftovers are read on the main PC.**
