@@ -114,8 +114,8 @@ travels as the consequence written into the rule itself.
 
 10. **pnpm, never npm.**
 
-_`npm install` leaves a `package-lock.json` next to `pnpm-lock.yaml`, and two
-installers disagree in silence._
+    _`npm install` leaves a `package-lock.json` next to `pnpm-lock.yaml`, and
+    two installers disagree in silence._
 
 11. **pnpm settings live in `pnpm-workspace.yaml`**; `.npmrc` carries registry
     and authentication only — from pnpm 11 anything else there is ignored, and
@@ -150,7 +150,7 @@ installers disagree in silence._
     same set. **The developer runs `autoskills`, not the agent** — `npx`
     downloads a package, and installing is not the agent's call.
 
-_Global skills in `~/.claude/skills/` are the machine's, not the project's._
+    _Global skills in `~/.claude/skills/` are the machine's, not the project's._
 
 17. **Official docs and MCPs are consulted and never silenced**, at the
     **installed** version — from the lockfile, not the `^` range. **Context7 is
