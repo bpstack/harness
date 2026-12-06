@@ -542,6 +542,8 @@
 ## ADR-027 — Official docs and MCPs are consulted, never silenced, and Context7 is the project's MCP
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:no-context7-notice — the installer no longer warns
+  when Context7 is missing. Rule 17 and its duty to report stand.
 - **Date:** 2026-09-18
 - **Decision:** Official documentation and MCPs are always consulted and never
   silenced. If what they say clashes with an ADR, the clash is reported, not

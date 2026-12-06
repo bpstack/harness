@@ -128,34 +128,6 @@ const wildcard = (pattern, value) =>
     'i',
   ).test(value);
 
-// V2 nests the servers under `mcp.servers`; V1 put them straight under `mcp`.
-export function opencodeServers(config) {
-  const mcp = config?.mcp ?? {};
-  const servers =
-    mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp;
-  return Object.keys(servers);
-}
-
-// Layer 1 tells every project to check documentation through Context7 (rule
-// 17), so a machine without it is said at install time, not mid-task.
-// Read, never written. `null` means the tool is not being
-// written here, so nothing is said about it.
-export function context7Notice({ claude, opencode }) {
-  const lacks = (names) => names && !names.some((n) => /context7/i.test(n));
-  const missing = [
-    lacks(claude) && '`~/.claude.json` (`mcpServers`)',
-    lacks(opencode) &&
-      '`~/.config/opencode/opencode.json` (`mcp.servers`, or `mcp` on V1)',
-  ].filter(Boolean);
-  if (!missing.length) return null;
-  return (
-    `📌 No Context7 MCP server in ${missing.join(' or ')}. Rule 17 has ` +
-    'agents check library documentation through it. If it reaches you ' +
-    'through a plugin or a connector it does not show there, and this can be ' +
-    'ignored. This harness does not write that file.'
-  );
-}
-
 // 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
 // loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
 // exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
@@ -373,9 +345,9 @@ export function planSync({
     }
   }
 
-  // A config file that is absent, or unreadable, answers the same as one
-  // without the rule: the notice is about what the agent will find, not about
-  // whose fault it is.
+  // An `opencode.json` that is absent, or unreadable, answers the same as one
+  // that does not list the file: the notice is about what the agent will load,
+  // not about whose fault it is.
   const readJson = (file) => {
     try {
       return JSON.parse(readFileSync(file, 'utf8'));
@@ -394,14 +366,6 @@ export function planSync({
     : null;
   const unloaded = opencodeMemory(memory, opencode, dest);
   if (unloaded) foreign.push(unloaded);
-
-  // `~/.claude.json` sits at the home root, not under `.claude`. Only the
-  // server names are looked at: the entries may carry an API key.
-  const context7 = context7Notice({
-    claude: Object.keys(readJson(join(dest, '.claude.json')).mcpServers ?? {}),
-    opencode: opencode && opencodeServers(opencode),
-  });
-  if (context7) foreign.push(context7);
 
   return { writes, prunes, collisions, warnings, foreign };
 }

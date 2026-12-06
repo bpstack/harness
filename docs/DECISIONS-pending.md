@@ -91,3 +91,17 @@ citation uses that name and is updated when the number is given:
   command running as `build` stops to ask, and a subagent without the sheet says
   so in its header. Against that, it was about 100 lines of code and 180 of
   tests, and on the main PC it never fired.
+
+## ADR-pending:no-context7-notice — `sync-global` no longer checks that Context7 is configured
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `context7Notice` and `opencodeServers` are deleted from
+  `bin/sync-global.mjs`, with their tests, and the installer no longer reads
+  `~/.claude.json`. This revises ADR-027 on the install-time warning only:
+  Context7 is still the MCP every project uses, and rule 17 still has the agent
+  say so when it does not answer.
+- **Reason:** It checked at install time what rule 17 already demands at run
+  time, where the failure shows. The reduction plan records Context7 on all
+  three machines, and on the main PC the notice never fired. Not opening
+  `~/.claude.json` also takes away a read of a file whose entries may carry an
+  API key.

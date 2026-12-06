@@ -12,8 +12,6 @@ import {
   driftNotice,
   foreignNotice,
   opencodeMemory,
-  opencodeServers,
-  context7Notice,
 } from '../../bin/sync-global.mjs';
 import { MARK } from '../../lib/dialects.mjs';
 
@@ -658,66 +656,6 @@ test('🔴 planSync tells opencode about the CLAUDE.md, and only to opencode', (
     JSON.stringify({ instructions: ['~/.claude/CLAUDE.md'] }),
   );
   assert.doesNotMatch(told(['claude', 'opencode']), /does not load that/);
-});
-
-// --- Context7 ---
-
-// V2 nests the servers under `mcp.servers`; V1 put them straight under `mcp`.
-test('opencode server names are read from V2 and from V1', () => {
-  assert.deepEqual(opencodeServers({ mcp: { servers: { context7: {} } } }), [
-    'context7',
-  ]);
-  assert.deepEqual(opencodeServers({ mcp: { context7: {} } }), ['context7']);
-  assert.deepEqual(opencodeServers({}), []);
-});
-
-// 🔴 With context7 under `mcp.servers`, reading `mcp`'s keys found only
-// `servers` and warned that it was missing.
-test('🔴 V2: Context7 under mcp.servers is found', () => {
-  const opencode = opencodeServers({ mcp: { servers: { context7: {} } } });
-  assert.equal(context7Notice({ claude: ['context7'], opencode }), null);
-});
-
-test('a Context7 missing from opencode names both places it can live', () => {
-  const said = context7Notice({ claude: ['context7'], opencode: [] });
-  assert.match(said, /opencode\.json` \(`mcp\.servers`, or `mcp` on V1\)/);
-});
-
-test('Context7 in both configs says nothing', () => {
-  assert.equal(
-    context7Notice({ claude: ['context7'], opencode: ['context7'] }),
-    null,
-  );
-});
-
-test('a missing Context7 names the file it is missing from', () => {
-  const said = context7Notice({ claude: [], opencode: ['context7'] });
-  assert.match(said, /~\/\.claude\.json/);
-  assert.doesNotMatch(said, /opencode\.json/);
-});
-
-test('opencode not written here is not asked about', () => {
-  assert.equal(context7Notice({ claude: ['Context7'], opencode: null }), null);
-});
-
-// 🔴 The entry may carry an API key: only the name is read, and nothing of the
-// entry reaches the output.
-test('🔴 the Context7 check reads names only and never prints the entry', () => {
-  const dest = destWith({
-    '.claude.json': JSON.stringify({
-      mcpServers: { other: { headers: { Authorization: 'SECRET-123' } } },
-    }),
-  });
-  const said = planSync({ dest, read }).foreign.join('\n');
-  assert.match(said, /No Context7/);
-  assert.doesNotMatch(said, /SECRET-123/);
-
-  writeFileSync(
-    join(dest, '.claude.json'),
-    JSON.stringify({ mcpServers: { context7: { headers: { k: 'SECRET' } } } }),
-  );
-  const again = planSync({ dest, read, targets: ['claude'] });
-  assert.doesNotMatch(again.foreign.join('\n'), /Context7/);
 });
 
 // ── --remove: taking the install out ────────────────────────────────────────
