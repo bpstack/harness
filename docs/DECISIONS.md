@@ -428,6 +428,9 @@
 ## ADR-022 — ASVS security level, area mapping and age checks
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:no-areas-question — `/init-project` no longer asks
+  for the `Areas:` list; `security` proposes it whole when it is missing. The
+  list and its use stand.
 - **Date:** 2026-09-16
 - **Decision:** The harness ships an OWASP ASVS index in `reference/security/`
   and a `security` agent that uses it. A harnessed project declares its ASVS

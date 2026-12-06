@@ -133,3 +133,27 @@ citation uses that name and is updated when the number is given:
   time, where the failure shows. On the main PC the notice never fired. Not
   opening `~/.claude.json` also takes away a read of a file whose entries may
   carry an API key.
+
+## ADR-pending:no-areas-question — `/init-project` no longer asks for the `Areas:` list; `security` proposes it whole
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `/init-project` asks three questions at most: what the project
+  has (login or accounts · personal data or money · its own backend · none of
+  these), whether a leak could seriously harm third parties or an external
+  obligation applies — only when the first answer was not "none of these" —
+  whether anything planned would change the answers, with a "No" option, and
+  where an AI gets the code wrong, with a "Not yet" option. It no longer asks
+  where each sensitive area lives. With no `Areas:` in `## Security`, the
+  `security` agent proposes the whole list for the project under "Areas to add",
+  ready to paste. This revises ADR-022 on who writes the list first; the list
+  itself, its place in `## Security` and what the agent does with it stand.
+- **Reason:** The areas question was the heaviest of the five — the agent
+  proposed paths and the owner corrected them — and `security` already deduced
+  the areas from the code when the list was missing. Measured 2026-12-06 over
+  the 17 harnessed projects: the 9 at L2 or L3 all carry an `Areas:` list and
+  the 3 at L1 carry none, so no existing project loses anything. A project with
+  no accounts, data or backend now answers in three, and cannot reach L3.
+- **Lost:** the owner's correction of the list on day one. It comes back with
+  the first `security` report, which the owner reads before pasting.
+- **Rejected:** keeping the question at L2 and L3 only — the agent does the same
+  reading the question did, at the moment the list is first needed.
