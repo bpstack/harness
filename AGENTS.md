@@ -248,9 +248,9 @@ than by list, or the day commits start coming from a machine that has no list.
 - `AGENTS.md` — how work is done here (this file)
 - `docs/DECISIONS.md` — why it is the way it is
 - `SECURITY.md` — how a flaw is reported, and what is worth reporting
-- **No `SESSION.md` yet.** This repo has had no session close with work half
-  done, and its plan lives in the private notebook. It is created the day its
-  row in the table below becomes true, not before
+- **No `SESSION.md`.** The plan lives in a private folder outside this repo,
+  synced between the owner's machines. It is created the day its row in the
+  table below becomes true, not before
 
 **When to create the next one.** Each template is opened when the file is
 created, so the new file arrives with its own rules inside:
