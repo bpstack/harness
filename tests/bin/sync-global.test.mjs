@@ -11,11 +11,7 @@ import {
   destProblem,
   driftNotice,
   foreignNotice,
-  unmanagedMemory,
   opencodeMemory,
-  opencodePermission,
-  opencodeServers,
-  context7Notice,
 } from '../../bin/sync-global.mjs';
 import { MARK } from '../../lib/dialects.mjs';
 
@@ -52,9 +48,11 @@ test('--dest is parsed, and nothing is assumed without it', () => {
   assert.deepEqual(parseArgs(['--dest', '/x']), {
     apply: false,
     check: false,
+    remove: false,
     dest: '/x',
     opencode: false,
   });
+  assert.equal(parseArgs(['--dest', '/x', '--remove']).remove, true);
   assert.equal(parseArgs(['--dest', '/x', '--opencode']).opencode, true);
   assert.equal(parseArgs([]).dest, null);
   assert.equal(parseArgs(['--dest', '/x', '--apply']).apply, true);
@@ -609,26 +607,6 @@ test('no foreign files produces no notice at all', () => {
   assert.equal(foreignNotice([], '.claude/agents'), null);
 });
 
-// 🔴 `~/.claude/CLAUDE.md` is the user-level memory: Claude Code loads it in
-// **every** session, and in a folder with no AGENTS.md it is the only thing it
-// loads. This harness must not write or delete it — those rules are the
-// owner's — but it sat outside every managed folder, so it never appeared in
-// the foreign notice either. Measured 2026-09-07: written by nobody, deleted by
-// nobody, **mentioned by nobody**.
-test('the memory this harness does not manage is still named', () => {
-  const said = unmanagedMemory(true);
-  assert.ok(said, 'a CLAUDE.md at the root went unmentioned');
-  assert.match(said, /does not write it, delete it or update it/);
-  assert.match(said, /every session/);
-  // And it says where the rest belongs, so the file does not grow back.
-  assert.match(said, /arrives in its own `AGENTS\.md`/);
-});
-
-test('and nothing is said when there is none', () => {
-  assert.equal(unmanagedMemory(false), null);
-  assert.equal(unmanagedMemory(undefined), null);
-});
-
 // 🔴 V1 loaded `~/.claude/CLAUDE.md` when there was no opencode `AGENTS.md`;
 // V2 reads only its own `AGENTS.md` and `instructions`. Moving to V2 drops
 // those rules from opencode without a word, so the installer says it.
@@ -680,239 +658,101 @@ test('🔴 planSync tells opencode about the CLAUDE.md, and only to opencode', (
   assert.doesNotMatch(told(['claude', 'opencode']), /does not load that/);
 });
 
-// 🔴 That an opencode agent can read `~/.claude/reference/` was measured in
-// execution on 2026-08-07 — the `security` subagent opened the sheet and quoted
-// four requirements with their line numbers. What nobody checked is **who puts
-// the permission rule there**. Nothing does: this tool writes agents and
-// commands, never config, and the machine it was measured on already had the
-// line from months earlier. It works there because the old harness came first.
-test('🔴 opencode V1 without the rule is told, because its default is ask', () => {
-  const notice = opencodePermission({ permission: { edit: 'allow' } });
-  assert.match(notice, /no rule letting agents read/);
-  assert.match(
-    notice,
-    /in opencode V1 `permission\.external_directory` defaults to \*\*ask\*\*/,
-  );
-  assert.match(notice, /"permission": \{ "external_directory"/);
-  assert.match(notice, /does not write that file/);
+// ── --remove: taking the install out ────────────────────────────────────────
+//
+// Against a real folder, like the deletions above: the defects this guards
+// against only show with files on disk.
+
+const SYNC = join(REPO, 'bin', 'sync-global.mjs');
+const run = (...args) => {
+  try {
+    return execFileSync(process.execPath, [SYNC, ...args], {
+      encoding: 'utf8',
+    });
+  } catch (error) {
+    return String(error.stdout ?? '') + String(error.stderr ?? '');
+  }
+};
+
+// 🔴 The first version of this pass counted a file twice, threw ENOENT on the
+// second delete and **stopped half way**, leaving exactly the mess a removal
+// exists to prevent.
+test('🔴 --remove takes out what --apply deployed, in one go', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  mkdirSync(join(dest, '.claude'), { recursive: true });
+  run('--dest', dest, '--apply');
+  const deployed = countFiles(dest);
+
+  // Something of theirs, which must survive.
+  const mine = join(dest, '.claude', 'agents', 'mine.md');
+  writeFileSync(mine, 'written by a person\n');
+
+  const dry = run('--dest', dest, '--remove');
+  const planned = Number(dry.match(/(\d+) to delete/)[1]);
+  // The seal is not in the plan: it goes last.
+  assert.equal(planned, deployed - 1, 'the plan double-counted');
+  assert.equal(countFiles(dest), deployed + 1, 'the dry run removed something');
+
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.doesNotMatch(out, /ENOENT|Error:/, 'the pass threw');
+  assert.match(out, new RegExp(`${planned} removed`));
+  assert.ok(existsSync(mine), 'a file we did not deploy was deleted');
+  assert.equal(countFiles(dest), 1, 'something of ours was left behind');
 });
 
-// 🔴 A config with no permission rules of either shape cannot be placed: V1
-// would ask, V2 allows. Saying only one of those is wrong on half the machines.
-test('🔴 a config with no rules of either shape says what each version does', () => {
-  const notice = opencodePermission({}, '/srv/u');
-  assert.match(notice, /On opencode V2 none is needed/);
-  assert.match(notice, /allowed by default/);
-  assert.match(notice, /On V1 it defaults to \*\*ask\*\*/);
-});
+// 🔴 What the mark cannot decide: a spare file under reference/, a record left
+// by the old harness, and the empty folders nested in reference/.
+test('🔴 --remove names what it cannot claim and leaves no empty folder', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  run('--dest', dest, '--apply');
+  const extra = join(dest, '.claude', 'reference', 'mine.txt');
+  writeFileSync(extra, 'mine\n');
+  const record = join(dest, '.harness-sync.json');
+  writeFileSync(record, JSON.stringify({ source: dest }));
 
-test('a rule naming the reference path silences it', () => {
-  const config = {
-    permission: { external_directory: { '~/.claude/reference/**': 'allow' } },
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.match(out, /no longer ships — left alone/);
+  assert.match(out, /mine\.txt/);
+  assert.ok(existsSync(extra), 'a spare reference file was deleted');
+  assert.ok(existsSync(record), "the old harness's record was deleted");
+  assert.doesNotMatch(out, /harness-sync/);
+
+  // Only the folders that still hold something remain.
+  const dirs = [];
+  const walkDirs = (d) => {
+    for (const e of readdirSync(d)) {
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) {
+        dirs.push(p);
+        walkDirs(p);
+      }
+    }
   };
-  assert.equal(opencodePermission(config), null);
+  walkDirs(dest);
+  const empty = dirs.filter((d) => readdirSync(d).length === 0);
+  assert.deepEqual(empty, [], 'empty folders were left behind');
 });
 
-// Someone who allows every external directory has answered the question too,
-// and repeating it at them is the noise this file exists to avoid.
-test('a blanket allow silences it as well', () => {
-  assert.equal(
-    opencodePermission({ permission: { external_directory: 'allow' } }),
-    null,
-  );
+// Without the mark or the seal there is nothing to claim, and guessing is not
+// an option.
+test('--remove with nothing marked and no seal removes nothing, and says why', () => {
+  const dest = destWith({ '.claude/agents/theirs.md': 'not ours\n' });
+  const out = run('--dest', dest, '--remove', '--apply');
+  assert.match(out, /nothing of this harness/);
+  assert.ok(existsSync(join(dest, '.claude', 'agents', 'theirs.md')));
 });
 
-// A rule that names the path and denies it is a decision, not an omission —
-// but it is not an allow either, so the notice stands: the agent still cannot
-// read what it is told to cite.
-test('a rule that denies the path still gets the notice', () => {
-  const config = {
-    permission: { external_directory: { '~/.claude/reference/**': 'deny' } },
-  };
-  assert.match(opencodePermission(config), /no rule letting agents read/);
+// 🔴 Measured on 2026-09-17 against a machine with only the old harness: with
+// no seal, the paths under reference/ matched this clone and 28 files of
+// another install were listed to delete. Without the seal, reference/ is not
+// ours to claim.
+test('🔴 without the seal, --remove claims nothing under reference', () => {
+  const dest = mkdtempSync(join(tmpdir(), 'sync-rm-'));
+  run('--dest', dest, '--apply');
+  rmSync(join(dest, '.claude', 'harness', 'install.json'));
+  assert.doesNotMatch(run('--dest', dest, '--remove'), /reference/);
 });
 
-// 🔴 The other half: a machine with no opencode must hear nothing. Telling a
-// Claude-only user to edit a config they do not have is exactly the kind of
-// notice that teaches people to skip notices.
-test('🔴 a machine without opencode is not told to edit a config it lacks', () => {
-  assert.equal(opencodePermission(null), null);
-});
-
-// --- opencode V2: `permissions`, an ordered array where the last match wins ---
-
-const rule = (action, resource, effect) => ({ action, resource, effect });
-
-// 🔴 The config this was measured against on the dz machine on 2026-10-18: a
-// broad ask, then the exception. V1 logic read no `permission` key and warned
-// that the rule was missing while it was there.
-test('🔴 V2: the measured config — ask everywhere, then allow the reference — says nothing', () => {
-  const config = {
-    permissions: [
-      rule('external_directory', '*', 'ask'),
-      rule('external_directory', '~/.claude/reference/*', 'allow'),
-    ],
-  };
-  assert.equal(opencodePermission(config, 'C:\\Users\\u'), null);
-  assert.equal(opencodePermission(config, '/srv/u'), null);
-});
-
-// With no rule for it, V2 allows external directories: the base policy allows
-// everything but `.env`. Warning there would be the old false alarm again.
-test('V2 with no external_directory rule says nothing, because its default is allow', () => {
-  assert.equal(opencodePermission({ permissions: [] }, '/srv/u'), null);
-  const config = {
-    permissions: [rule('shell', '*', 'ask'), rule('read', '*.env', 'deny')],
-  };
-  assert.equal(opencodePermission(config, '/srv/u'), null);
-});
-
-// The same two rules, the other way round: the broad ask comes last and wins.
-test('🔴 V2: the last matching rule wins, so an ask after the allow is told', () => {
-  const config = {
-    permissions: [
-      rule('external_directory', '~/.claude/reference/*', 'allow'),
-      rule('external_directory', '*', 'ask'),
-    ],
-  };
-  const notice = opencodePermission(config, '/srv/u');
-  assert.match(notice, /says \*\*ask\*\*/);
-  assert.match(notice, /last match wins/);
-  assert.match(
-    notice,
-    /"action": "external_directory", "resource": "~\/\.claude\/reference\/\*", "effect": "allow"/,
-  );
-  assert.doesNotMatch(notice, /defaults to/, 'V2 has no ask default to cite');
-  assert.match(notice, /does not write that file/);
-});
-
-test('V2: a deny on the reference is told, and named as a deny', () => {
-  const config = {
-    permissions: [rule('external_directory', '~/.claude/*', 'deny')],
-  };
-  assert.match(opencodePermission(config, '/srv/u'), /says \*\*deny\*\*/);
-});
-
-// `*` in `action` covers `external_directory` too.
-test('V2: a wildcard action counts as an external_directory rule', () => {
-  const config = { permissions: [rule('*', '*', 'ask')] };
-  assert.match(opencodePermission(config, '/srv/u'), /says \*\*ask\*\*/);
-});
-
-// A rule about another directory does not touch the reference.
-test('V2: an ask on another directory says nothing', () => {
-  const config = {
-    permissions: [rule('external_directory', '~/secrets/*', 'ask')],
-  };
-  assert.equal(opencodePermission(config, '/srv/u'), null);
-});
-
-// opencode expands a leading `~` or `$HOME`, normalises backslashes and
-// ignores case on Windows; an absolute path is compared as written.
-test('V2: $HOME, absolute paths and Windows separators match the reference too', () => {
-  const after = (resource) => ({
-    permissions: [
-      rule('external_directory', '*', 'ask'),
-      rule('external_directory', resource, 'allow'),
-    ],
-  });
-  assert.equal(
-    opencodePermission(after('$HOME/.claude/reference/*'), '/srv/u'),
-    null,
-  );
-  assert.equal(opencodePermission(after('/srv/u/.claude/*'), '/srv/u'), null);
-  assert.equal(
-    opencodePermission(
-      after('c:\\users\\u\\.claude\\reference\\*'),
-      'C:\\Users\\u',
-    ),
-    null,
-  );
-  // And `~` is the home, not any directory with that prefix.
-  assert.match(
-    opencodePermission(after('~other/.claude/reference/*'), '/srv/u'),
-    /says \*\*ask\*\*/,
-  );
-});
-
-// 🔴 The real path end to end: read from disk at the destination, and the
-// destination is the home the rules' `~` stands for.
-test('🔴 V2: planSync reads the config at the destination and stays quiet', () => {
-  const dest = destWith({
-    '.config/opencode/opencode.json': JSON.stringify({
-      permissions: [
-        rule('external_directory', '*', 'ask'),
-        rule('external_directory', '~/.claude/reference/*', 'allow'),
-      ],
-      mcp: { servers: { context7: { type: 'remote' } } },
-    }),
-    '.claude.json': JSON.stringify({ mcpServers: { context7: {} } }),
-  });
-  const said = planSync({
-    dest,
-    read,
-    targets: ['claude', 'opencode'],
-  }).foreign.join('\n');
-  assert.doesNotMatch(said, /external_directory/);
-  assert.doesNotMatch(said, /Context7/);
-});
-
-// --- Context7 ---
-
-// V2 nests the servers under `mcp.servers`; V1 put them straight under `mcp`.
-test('opencode server names are read from V2 and from V1', () => {
-  assert.deepEqual(opencodeServers({ mcp: { servers: { context7: {} } } }), [
-    'context7',
-  ]);
-  assert.deepEqual(opencodeServers({ mcp: { context7: {} } }), ['context7']);
-  assert.deepEqual(opencodeServers({}), []);
-});
-
-// 🔴 With context7 under `mcp.servers`, reading `mcp`'s keys found only
-// `servers` and warned that it was missing.
-test('🔴 V2: Context7 under mcp.servers is found', () => {
-  const opencode = opencodeServers({ mcp: { servers: { context7: {} } } });
-  assert.equal(context7Notice({ claude: ['context7'], opencode }), null);
-});
-
-test('a Context7 missing from opencode names both places it can live', () => {
-  const said = context7Notice({ claude: ['context7'], opencode: [] });
-  assert.match(said, /opencode\.json` \(`mcp\.servers`, or `mcp` on V1\)/);
-});
-
-test('Context7 in both configs says nothing', () => {
-  assert.equal(
-    context7Notice({ claude: ['context7'], opencode: ['context7'] }),
-    null,
-  );
-});
-
-test('a missing Context7 names the file it is missing from', () => {
-  const said = context7Notice({ claude: [], opencode: ['context7'] });
-  assert.match(said, /~\/\.claude\.json/);
-  assert.doesNotMatch(said, /opencode\.json/);
-});
-
-test('opencode not written here is not asked about', () => {
-  assert.equal(context7Notice({ claude: ['Context7'], opencode: null }), null);
-});
-
-// 🔴 The entry may carry an API key: only the name is read, and nothing of the
-// entry reaches the output.
-test('🔴 the Context7 check reads names only and never prints the entry', () => {
-  const dest = destWith({
-    '.claude.json': JSON.stringify({
-      mcpServers: { other: { headers: { Authorization: 'SECRET-123' } } },
-    }),
-  });
-  const said = planSync({ dest, read }).foreign.join('\n');
-  assert.match(said, /No Context7/);
-  assert.doesNotMatch(said, /SECRET-123/);
-
-  writeFileSync(
-    join(dest, '.claude.json'),
-    JSON.stringify({ mcpServers: { context7: { headers: { k: 'SECRET' } } } }),
-  );
-  const again = planSync({ dest, read, targets: ['claude'] });
-  assert.doesNotMatch(again.foreign.join('\n'), /Context7/);
+test('--remove without --dest refuses: the folder to clean is never assumed', () => {
+  assert.match(run('--remove', '--apply'), /--dest is required/);
 });

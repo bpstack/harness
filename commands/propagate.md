@@ -21,6 +21,9 @@ harness itself.
 second set of rules next to the project's own, and those two have never met.
 That reconciliation is this command.
 
+📌 **Asked to take the harness out instead?** Steps 0 and 1 still apply; then go
+to [Taking it out](#taking-it-out) and skip the rest.
+
 ## Step 0 — Is there a Node to run it with?
 
 Run `node -v` before anything else. The script is a Node script, and a session
@@ -61,13 +64,6 @@ you do next depends on which**:
 | `already current` | the blocks match what the harness has                      | nothing to do |
 | `update`          | the file already had marks; their contents were refreshed  | no            |
 | `graft`           | the file had **no marks**: layer 1 went in under the title | 🔴 **yes**    |
-
-A line may also carry one of two notes, and neither needs a decision from you:
-
-- **`migrates from the old language`** — the marks themselves rewritten from an
-  older Spanish key to the English one, body included.
-- **`removes the stack layer 2`** — an old per-stack block, which the harness no
-  longer ships, taken out whole.
 
 Then apply:
 
@@ -134,21 +130,7 @@ commit convention stated once in the project's prose and once inside the marks
 is the most common collision, and the file now holds both. Say so plainly rather
 than assuming the reader will notice which one wins.
 
-## Step 4 — If the project's file is not in English
-
-The layers arrive in English; the project's own sections may not be. **The
-mixture is not a defect** — what language a project writes its own sections in
-is its owner's business, and translating them is editing the one part of the
-file nobody else can regenerate.
-
-📌 **Recommend it, do not do it.** A file whose two halves argue in two
-languages is harder to reconcile and harder to review, so it is worth offering
-to bring the project's own sections into English **in a separate change** — one
-the owner asks for, sees, and can refuse. Never fold a translation into a
-propagation: a diff that both updates rules and rewrites prose cannot be
-reviewed.
-
-## Step 5 — The two files the layers name and this command never writes
+## Step 4 — The two files the layers name and this command never writes
 
 🔴 **A repo can be harnessed and still be half-installed.** The layers you just
 wrote cite two files that this command never creates — only `/init-project`
@@ -172,7 +154,7 @@ _Found on 2026-09-08 by comparing a grafted branch against an initialised one.
 It is the defect fixed the day before, one floor along: the generated file cited
 the decisions document and nothing created it._
 
-## Step 5b — The rules this project cites by number
+## Step 4b — The rules this project cites by number
 
 The tool prints these; you read them. **A number is the one citation that goes
 stale silently**, because the prose around it stays true-sounding while the list
@@ -190,31 +172,20 @@ is the project's, and rule 1 of step 3 holds: **the owner deletes their own
 line.** What you offer is the replacement text, quoted — and, since the number
 is what broke, **offer the rule by its words, not by a new number.**
 
-## Step 6 — Verify, and report the foundations you meet on the way
+## Step 5 — Verify, and report the foundations you meet on the way
 
 Run the project's own verification if it has one, and say plainly if it does
 not. A propagation that reports success without the project's checks passing is
 asserting.
 
-⚠️ **Reconciling walks you straight into missing foundations** — a rule about
+⚠️ **Reconciling walks you into missing foundations** — a rule about
 `.gitattributes`, a pinned version or CI is hard to classify in a repo that has
-none. 🔴 **This script does not list them**: only the generator runs that check,
-so here you notice them by reading. **Report each one, then ask** — rule 4 says
-the AI **proposes** and the owner decides, and reporting without asking leaves
-them the decision plus the duty to remember it.
-
-**Same shape as `~/.claude/reference/init-project/foundations.md`**, and the
-same limits: `.gitattributes` offered directly, a pinned version and
-`packageManager` **asked** rather than deduced, the CI **last** because it needs
-the other three, and `verify` **never offered blind** — what is offered there is
-running the candidates. Nothing is written without being told to in that
-exchange, and what is not authorised goes to `docs/SESSION.md` rather than to a
-report that dies with the session.
-
-📌 **A missing foundation is a finding, not a contradiction.** It does not go in
-the reconciliation counts and it is not a rule the owner is choosing to break:
-it is a rule they cannot comply with yet, which is a different conversation and
-gets its own section in the report.
+none. **To list them, run the generator dry:**
+`node <harness>/bin/init-project.mjs <project>`, without `--apply`, writes
+nothing. If it prints `Foundations: N of M missing`, open
+`~/.claude/reference/init-project/foundations.md` with the read tool and follow
+it. 📌 **A missing foundation is a finding, not a contradiction:** it goes in
+its own section of the report, not in the reconciliation counts.
 
 🔴 **Do not commit.** Leave every change uncommitted, so the owner reviews it
 with `git diff` before it enters the history — this command rewrites text that
@@ -224,6 +195,23 @@ commit yourself or ask me to»_. Rule 6 still holds for the rest of the work.
 🔴 **The rules are not live in this session.** Both harnesses read agents and
 commands at session start, so what was just written applies from the next
 restart. Say so at the end.
+
+## Taking it out
+
+Only when the owner asked for it. Dry first, as always:
+
+```bash
+node <harness>/bin/propagate.mjs --remove <project>
+node <harness>/bin/propagate.mjs --remove --apply <project>
+```
+
+The layer 1 block leaves `AGENTS.md`; **nothing outside it changes**, and the
+script refuses a file where it would. `AGENTS.md` and `CLAUDE.md` both stay:
+what remains in them is the project's. There is nothing to reconcile. Confirm
+with `git diff` that only the block went, and leave it uncommitted.
+
+The copy on the machine is not this command's: it comes out with
+`sync:global --dest <folder> --remove`, which the owner runs.
 
 ## Output
 

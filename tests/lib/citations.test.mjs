@@ -54,11 +54,6 @@ test("what sits between the marks is the harness's own text", () => {
   assert.equal(found[0].line, 4);
 });
 
-test('the old Spanish marks are owned too', () => {
-  const text = '<!-- capa1:inicio -->\nla regla 21\n<!-- capa1:fin -->';
-  assert.deepEqual(citations(text, ruleTitles(LAYER1)), []);
-});
-
 test('the line number points at the citation', () => {
   const [c] = citations('a\nb\nc\nrule 7 here', ruleTitles(LAYER1));
   assert.equal(c.line, 4);

@@ -1,7 +1,9 @@
 # Init-project — files git ignores
 
-Read when the generator reports that git ignores one of the files it is about to
-create. Act on it before `--apply`.
+> **What it answers:** how to handle the generator's warning that git ignores a
+> file it is about to create. · **Who reads it:** the agent running
+> `/init-project`, only when that warning appears. · **How it is pruned:** it
+> leaves when the command no longer checks whether git ignores what it writes.
 
 The generator asked **git** — not the `.gitignore` — which of the files it is
 about to create fall under an ignore pattern, and printed the pattern with its
@@ -40,18 +42,3 @@ in the same session, and do not apply it anyway.
 🔴 **Never edit a `.gitignore` without being told to in that exact exchange.** A
 general permission to run this command is not permission to change what someone
 else's repo publishes.
-
-**And `skills-lock.json` is asked separately, because it is the other way
-round.** Rule 16 wants it **committed** while `.claude/` and `.agents/` stay
-ignored — skills rebuild from that lock, so hiding it leaves every other machine
-rebuilding something else, or nothing.
-
-⏱️ **Its timing is the point: the warning lands before step 6.** The lock does
-not exist yet, so removing the pattern now means it is **born versioned** rather
-than rescued afterwards. Raise it here, not once the skills are installed.
-
-_Measured on a real repo on 2026-09-08: `.claude/` and `.agents/` were ignored —
-correctly — and the lock was ignored too, which is the rule exactly backwards.
-Neither the foundations list nor the ignore check above had anything to say,
-because this script does not write that file._ A declared exception is a
-legitimate answer here too.

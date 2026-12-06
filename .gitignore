@@ -4,10 +4,9 @@ node_modules/
 # public repo, and the list is exactly what must not be published.
 .private-names
 
-info.md
-linkedin.md
 _archive
 .local
 
-# Local working plan, not published.
-docs/security-audit-PLAN.md
+# Generated skills and personal files (layer 1, rule 16).
+.claude/
+.agents/

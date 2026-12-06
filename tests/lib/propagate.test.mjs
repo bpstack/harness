@@ -6,7 +6,8 @@ import {
   planFile,
   violation,
   plan,
-  planRemoval,
+  planRemovals,
+  REMOVE,
   summarize,
   renderBlock,
   UPDATE,
@@ -19,9 +20,9 @@ const WITH_BLOCK = [
   '',
   'Prose the project owns.',
   '',
-  '<!-- capa1:inicio · generado desde el arnés -->',
+  '<!-- layer1:start · an older header -->',
   'old rules',
-  '<!-- capa1:fin -->',
+  '<!-- layer1:end -->',
   '',
   'More prose the project owns.',
 ].join('\n');
@@ -29,15 +30,11 @@ const WITH_BLOCK = [
 const WITHOUT = ['# A project', '', 'Just prose.'].join('\n');
 
 test('a file with a block is updated, not grafted', () => {
-  const { action, migrates } = planFile(WITH_BLOCK, 'layer1', 'new rules');
-  assert.equal(action, UPDATE);
-  assert.equal(migrates, true); // it was Spanish: this is the migration
+  assert.equal(planFile(WITH_BLOCK, 'layer1', 'new rules').action, UPDATE);
 });
 
 test('a file without a block is grafted', () => {
-  const { action, migrates } = planFile(WITHOUT, 'layer1', 'new rules');
-  assert.equal(action, GRAFT);
-  assert.ok(!migrates);
+  assert.equal(planFile(WITHOUT, 'layer1', 'new rules').action, GRAFT);
 });
 
 test('a second pass changes nothing — idempotent', () => {
@@ -89,11 +86,11 @@ test('🔴 a change outside the marks IS caught', () => {
   assert.equal(typeof v.at, 'number');
 });
 
-test('outside() blanks the block whichever language it is in', () => {
-  const es = outside(WITH_BLOCK);
-  const en = outside(planFile(WITH_BLOCK, 'layer1', 'x').next);
-  assert.equal(es, en, 'the same file must compare equal across the migration');
-  assert.match(es, /⟦layer1⟧/);
+test('outside() blanks the block, header and body included', () => {
+  const before = outside(WITH_BLOCK);
+  const after = outside(planFile(WITH_BLOCK, 'layer1', 'x').next);
+  assert.equal(before, after, 'the same file must compare equal across update');
+  assert.match(before, /⟦layer1⟧/);
 });
 
 // The rules come before the prose they govern, and a title stays first.
@@ -131,7 +128,6 @@ test('a run summarizes as data, not as printed text', () => {
     update: 1,
     graft: 1,
     skip: 1,
-    migrates: 1,
     unsafe: 0,
   });
 });
@@ -262,43 +258,105 @@ test('🔴 two blocks of one family are refused, not half-updated', () => {
   assert.ok(r.next.includes('FIRST') && r.next.includes('SECOND'));
 });
 
-// One block of each of two families is not a duplicate: it is the normal file.
-test('one layer1 and one layer2 block in the same file are fine', () => {
-  const text = [
-    '<!-- layer1:start · a -->',
-    'one',
-    '<!-- layer1:end -->',
-    '<!-- layer2:start · a -->',
-    'two',
-    '<!-- layer2:end -->',
-    '',
-  ].join('\n');
-  for (const family of ['layer1', 'layer2']) {
-    const [r] = plan([{ path: 'a.md', text }], family, 'BODY');
-    assert.equal(r.violation, null, `${family} was refused in a normal file`);
+// ── --remove: the block out, the rest kept ───────────────────────────────────
+
+const PROJECT = [
+  '# A project',
+  '',
+  'Mine, above.',
+  '',
+  '<!-- layer1:start · x -->',
+  'the harness wrote this',
+  '<!-- layer1:end -->',
+  '',
+  'Mine, below.',
+  '',
+].join('\n');
+const removing = (text) => planRemovals([{ path: 'AGENTS.md', text }])[0];
+
+// 🔴 The whole promise of the marks, read backwards: removing a block is easier
+// than writing one, because writing has to decide where it goes and removing
+// only has to read two comments.
+test('--remove: the block goes and everything outside it stays', () => {
+  const r = removing(PROJECT);
+  assert.equal(r.violation, null);
+  assert.equal(r.action, REMOVE);
+  assert.doesNotMatch(r.next, /layer1:|the harness wrote this/);
+  for (const line of ['# A project', 'Mine, above.', 'Mine, below.']) {
+    assert.ok(r.next.includes(line), `${line} was lost`);
   }
 });
 
-// The stack layer 2 is taken out whole, and nothing else moves.
-test('a stack layer 2 block is removed, and the text around it stays', () => {
-  const text = [
-    '# Project',
+// The seam closes, and only the seam: a block sat between blank lines, so
+// removing it must not leave two where the project had one.
+test('--remove: the seam is closed without touching spacing elsewhere', () => {
+  const { next } = removing(PROJECT);
+  assert.doesNotMatch(next, /\n\n\n/, 'a double blank line was left behind');
+  assert.match(next, /Mine, above\.\n\nMine, below\./);
+});
+
+test('--remove: a file with no block of ours is clean, not rewritten', () => {
+  const plain = '# Theirs\n\nnothing of ours\n';
+  const r = removing(plain);
+  assert.equal(r.action, SKIP);
+  assert.equal(r.next, plain, 'a clean file was rewritten');
+  assert.equal(r.violation, null);
+});
+
+// 🔴 Same refusal as an update, and for the same reason: the span cannot be
+// read one way only, so guessing would delete the project's prose.
+test('--remove: marks that do not pair are refused, not stripped', () => {
+  const broken = '# X\n\n<!-- layer1:start · x -->\nhalf a block\n\nMine.\n';
+  const r = removing(broken);
+  assert.match(r.violation.reason, /unmatched 'layer1' opener/);
+  assert.equal(r.next, broken);
+
+  const twice =
+    '<!-- layer1:start · x -->\na\n<!-- layer1:end -->\nmine\n' +
+    '<!-- layer1:start · x -->\nb\n<!-- layer1:end -->\n';
+  assert.ok(removing(twice).violation, 'two blocks were stripped anyway');
+});
+
+// The round trip, which is the only claim that matters: what a project had
+// before the harness touched it is what it has after the harness is removed.
+test('🔴 propagate then --remove gives back what was outside the marks', () => {
+  const original = '# Theirs\n\nOne line of theirs.\n\nAnd another.\n';
+  const [grafted] = plan([{ path: 'a.md', text: original }], 'layer1', 'BLOCK');
+  assert.ok(grafted.next.includes('BLOCK'), 'nothing was grafted');
+  assert.equal(removing(grafted.next).next, original);
+});
+
+// 🔴 The check that runs on the real file before writing: a removal that took
+// text from outside the block is caught, not written.
+test('🔴 a removal that changes text outside the block IS caught', () => {
+  const judge = (after) => violation(PROJECT, after, REMOVE, 'layer1');
+  assert.equal(judge(removing(PROJECT).next), null);
+  // The block went, and "Mine, below." went with it.
+  assert.ok(judge('# A project\n\nMine, above.\n'), 'lost text was not seen');
+});
+
+// 🔴 Measured on this harness's own AGENTS.md, which carried a layer 2 block
+// until 2026-12-06: a file can hold marks that are not ours. --remove takes
+// layer 1 and leaves the others where they were — and the check must not
+// mistake what is left for text that moved.
+test('🔴 --remove takes layer 1 and leaves another block in place', () => {
+  const both = [
+    '# X',
     '',
-    '<!-- capa2:inicio · módulo=express -->',
+    '<!-- layer1:start · a -->',
+    'ours',
+    '<!-- layer1:end -->',
     '',
-    'old stack rules',
+    'mine',
     '',
-    '<!-- capa2:fin -->',
-    '',
-    '## Own prose',
+    '<!-- layer2:start · a -->',
+    'stack',
+    '<!-- layer2:end -->',
     '',
   ].join('\n');
-  const r = planRemoval(text, 'layer2');
-  assert.equal(r.removed, true);
-  assert.equal(r.next, '# Project\n\n## Own prose\n');
-  assert.deepEqual(planRemoval(r.next, 'layer2'), {
-    next: r.next,
-    removed: false,
-    violation: null,
-  });
+  const r = removing(both);
+  assert.equal(r.violation, null, 'the block left was taken for a change');
+  assert.equal(r.action, REMOVE);
+  assert.doesNotMatch(r.next, /layer1:|ours/);
+  assert.match(r.next, /mine[^]*layer2:start[^]*stack/);
 });

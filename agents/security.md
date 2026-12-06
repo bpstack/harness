@@ -4,7 +4,6 @@ description:
   Security review focused on OWASP, secrets, auth, and injection risks.
   Read-only.
 kind: agent
-temperature: 0.1
 tools: read, grep, glob, bash
 bash-allow:
   - git status *
@@ -103,8 +102,13 @@ where:
 
 🔴 **A touched path that is not in the list is not skipped.** Read that code,
 deduce its area, open its chapters, and **propose adding the line** in the
-report — that is how the list keeps up. No `Areas:` at all: deduce every area
-from the code and say so in the header.
+report — that is how the list keeps up.
+
+**No `Areas:` at all** — `/init-project` does not ask for it. Deduce the areas
+from the code, say so in the header, and **propose the whole list** under "Areas
+to add": every sensitive area you can locate in the project, not only those the
+diff touches, in the shape the `## Security` section takes, so the owner can
+paste it as it stands.
 
 ## Scope
 
@@ -166,6 +170,7 @@ Report findings ordered by severity. Use this exact structure:
 
 ### Areas to add — L2 / L3
 - <Area> → `<path>` — touched here, not in `Areas:`
+- with no `Areas:` yet: the whole list, under an `**Areas:**` line, ready to paste
 ```
 
 Omit empty severities, and "Areas to add" when there is none. If nothing is

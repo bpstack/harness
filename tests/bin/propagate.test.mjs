@@ -154,8 +154,9 @@ test('a repo the generator set up hears nothing about them', () => {
   assert.doesNotMatch(call(CLI, ['--apply', dir]), /nothing here creates/);
 });
 
-// The harness is not a project: pointing propagate at it would strip its own
-// layer 2 block (seen in a dry run on 2026-09-17).
+// The harness is not a project: pointing propagate at it would have stripped its own
+// layer 2 block (seen in a dry run on 2026-09-17), and it is the source of
+// layer 1, not a copy of it.
 test('🔴 the harness itself is refused, and the run fails', () => {
   let out = '';
   let code = 0;
@@ -172,4 +173,60 @@ test('🔴 the harness itself is refused, and the run fails', () => {
 test('a repo without AGENTS.md is pointed at /init-project', () => {
   const dir = mkdtempSync(join(tmpdir(), 'prop-'));
   assert.match(call(CLI, [dir]), /not harnessed, use \/init-project/);
+});
+
+// ── --remove ──────────────────────────────────────────────────────────────────
+
+// Neither file is deleted: only the layer 1 block leaves AGENTS.md. The
+// one-line CLAUDE.md stays, so Claude Code keeps reading what remains.
+test('🔴 --remove: a project keeps both AGENTS.md and CLAUDE.md', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'prop-rm-'));
+  const agents = join(dir, 'AGENTS.md');
+  const pointer = join(dir, 'CLAUDE.md');
+  writeFileSync(
+    agents,
+    '# X\n\n<!-- layer1:start · a -->\nours\n<!-- layer1:end -->\n',
+  );
+  writeFileSync(pointer, '@AGENTS.md\n');
+
+  call(CLI, ['--remove', '--apply', dir]);
+  assert.equal(readFileSync(agents, 'utf8'), '# X\n');
+  assert.equal(readFileSync(pointer, 'utf8'), '@AGENTS.md\n');
+});
+
+// A repo that moved to another manager is skipped by an update, but taking
+// the harness out of it must still work.
+test('--remove reaches a repo on another package manager', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'prop-rm-'));
+  writeFileSync(join(dir, 'package-lock.json'), '{}\n');
+  writeFileSync(
+    join(dir, 'AGENTS.md'),
+    '# X\n\n<!-- layer1:start · a -->\nours\n<!-- layer1:end -->\n',
+  );
+  assert.match(call(CLI, [dir]), /SKIP/);
+  call(CLI, ['--remove', '--apply', dir]);
+  assert.equal(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), '# X\n');
+});
+
+test('🔴 --remove refuses the harness itself', () => {
+  assert.match(call(CLI, ['--remove', REPO]), /is the harness itself/);
+});
+
+// 🔴 A command nobody is told about is a command nobody has. Taking the
+// harness out is what makes trying it reversible, and on 2026-09-07 the old
+// uninstall appeared in neither the README nor AGENTS.md.
+test('--remove is documented where someone would look', () => {
+  const readme = readFileSync(join(REPO, 'README.md'), 'utf8');
+  const agents = readFileSync(join(REPO, 'AGENTS.md'), 'utf8');
+  for (const [name, text] of [
+    ['README.md', readme],
+    ['AGENTS.md', agents],
+  ]) {
+    assert.match(text, /--remove/, `${name} does not mention --remove`);
+  }
+  assert.match(readme, /propagate --remove/);
+  assert.match(readme, /sync:global --dest <folder> --remove/);
+  // And the README says the two things that decide whether it is safe to run.
+  assert.match(readme, /never deleted/i);
+  assert.match(readme, /With neither mark nor seal\s+it removes nothing/);
 });

@@ -54,9 +54,9 @@ whether to read it.
 ## What every template does
 
 Each one opens with the same three-part header — **what it answers**, **who
-reads it**, **how it is pruned** — and carries its rules in a `rules:` block at
-the bottom. That block is generated: it is updated by the harness, so guidance
-improved here reaches files already created.
+reads it**, **how it is pruned** — and carries its rules in a
+`<!-- Guidance … -->` comment at the bottom. That block is copied when the file
+is created, and nothing rewrites it.
 
 🔴 **The rules live in the file they govern, not here.** A rule kept only in
 this README is read by whoever is creating a template and never again by anyone

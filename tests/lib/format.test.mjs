@@ -52,8 +52,32 @@ test('🔴 the same text in two destinations comes out differently', async () =>
   assert.notEqual(await lines(60), await lines(120));
 });
 
+// 🔴 The plugins a destination declares live in its own `node_modules`, so from
+// here they cannot be loaded, and that used to throw the whole config away.
+// Measured 2026-12-06: four repos declaring Astro and Tailwind plugins lost
+// their `printWidth` that way. Those plugins do not touch Markdown, so the
+// block is formatted without them and with the rest of the config.
+test("🔴 the destination's plugins are left out, and the rest of its config applies", async () => {
+  const dir = repoWith({
+    plugins: ['./a-plugin-that-is-not-here.js'],
+    printWidth: 120,
+    proseWrap: 'always',
+  });
+  const failures = [];
+  const { format } = await formatterFor(join(dir, 'AGENTS.md'), (why) =>
+    failures.push(why),
+  );
+  const widths = (await format(LONG))
+    .trim()
+    .split('\n')
+    .map((l) => l.length);
+  assert.deepEqual(failures, [], 'a plugin it cannot load is not a failure');
+  assert.ok(Math.max(...widths) > 80, 'at 120 columns it must not wrap at 80');
+  assert.ok(Math.max(...widths) <= 120);
+});
+
 test('🔴 a config that cannot be applied warns ONCE and returns the original', async () => {
-  const dir = repoWith({ plugins: ['./a-plugin-that-is-not-here.js'] });
+  const dir = repoWith({ proseWrap: 'sometimes' });
   const failures = [];
   const { format } = await formatterFor(join(dir, 'AGENTS.md'), (why) =>
     failures.push(why),

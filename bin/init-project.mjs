@@ -8,8 +8,7 @@
 // **Dry-run by default.** Nothing is written without `--apply`.
 //
 // 🔴 It does not overwrite an existing AGENTS.md. When one is already there,
-// this refreshes layer 1 in place and removes a stack layer 2 — the same plan
-// `propagate` uses — and leaves everything outside the marks byte for byte
+// this refreshes layer 1 in place — the same plan `propagate` uses — and leaves everything outside the marks byte for byte
 // identical. That file is the project's, and a generator that replaces it
 // destroys the one section nobody can regenerate — what the model gets wrong
 // with *this* code. The rest of the flow (foundations, CLAUDE.md,
@@ -29,14 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 import { formatterFor } from '../lib/format.mjs';
-import {
-  plan,
-  planRemoval,
-  renderBlock,
-  SKIP,
-  UPDATE,
-  GRAFT,
-} from '../lib/propagate.mjs';
+import { plan, renderBlock, SKIP, UPDATE, GRAFT } from '../lib/propagate.mjs';
 import { foundations, readCi } from '../lib/foundations.mjs';
 import { ruleTitles, citations, renderCitations } from '../lib/citations.mjs';
 import { detectPackageManager, servesRepo } from '../lib/detect.mjs';
@@ -271,8 +263,6 @@ export function report({
   nested = [],
   existed = false,
   layerAction = SKIP,
-  layerMigrates = false,
-  layerRemoves = false,
   layerViolations = [],
 }) {
   const lines = [
@@ -289,11 +279,7 @@ export function report({
       : { [SKIP]: 'already current', [UPDATE]: 'update', [GRAFT]: 'graft' }[
           layerAction
         ];
-    lines.push(
-      `layers    ${label}` +
-        (layerMigrates ? ' (migrates from Spanish)' : '') +
-        (layerRemoves ? ' (removes the stack layer 2)' : ''),
-    );
+    lines.push(`layers    ${label}`);
   }
 
   // 🔴 **After the plan, and whether anything is written or not.** These are
@@ -386,46 +372,27 @@ Evidence: ${manager.evidence}. Nothing was written.`,
     process.exit(1);
   }
 
-  // Read once, here, where the directory is already known. The CI answer is
-  // three-valued: no workflow at all, one that invokes the check, or one that
-  // enumerates its own — and the third looks like coverage while drifting.
-  const readTextsIn = (sub, pattern) => {
-    const here = join(dir, ...sub);
+  // The CI answer is three-valued: no workflow at all, one that invokes the
+  // check, or one that enumerates its own — and the third looks like coverage
+  // while drifting. A workflow that cannot be read still counts as present.
+  const workflowsDir = join(dir, '.github', 'workflows');
+  let workflowNames = [];
+  try {
+    workflowNames = readdirSync(workflowsDir).filter((f) => /\.ya?ml$/.test(f));
+  } catch {}
+  const workflows = workflowNames.map((f) => {
     try {
-      return readdirSync(here)
-        .filter((f) => pattern.test(f))
-        .map((f) => {
-          try {
-            return {
-              path: [...sub, f].join('/'),
-              text: readFileSync(join(here, f), 'utf8'),
-            };
-          } catch {
-            return { path: [...sub, f].join('/'), text: '' };
-          }
-        });
+      return readFileSync(join(workflowsDir, f), 'utf8');
     } catch {
-      return [];
+      return '';
     }
-  };
-
-  const workflows = readTextsIn(['.github', 'workflows'], /\.ya?ml$/);
-
-  // Where a `pnpm <script>` without `run` does damage: the workflows that run
-  // it, and the documents that teach someone to type it. Two levels, not a
-  // recursive walk — this runs in someone else's repo and a sweep of
-  // `node_modules` is not a favour.
-  const shortFormSources = [
-    ...workflows,
-    ...readTextsIn([], /\.md$/),
-    ...readTextsIn(['docs'], /\.md$/),
-  ];
+  });
 
   const nested = nestedClaudeFiles(dir);
 
   const found = foundations({
     pkg,
-    ci: readCi(workflows.map((f) => f.text)),
+    ci: readCi(workflows),
     exists: (name) => existsSync(join(dir, name)),
     read: (name) => {
       try {
@@ -434,7 +401,6 @@ Evidence: ${manager.evidence}. Nothing was written.`,
         return null;
       }
     },
-    sources: shortFormSources,
   });
   const missing = found.missing;
 
@@ -477,24 +443,9 @@ Evidence: ${manager.evidence}. Nothing was written.`,
     'layer1',
     await asBlock(layer1Body()),
   );
-  const layerResults = [settled];
   if (!settled.violation) out = settled.next;
-  // The stack layer 2 is retired, so a block of it is taken out.
-  const gone = settled.violation ? null : planRemoval(out, 'layer2');
-  if (gone?.violation)
-    layerResults.push({ ...settled, violation: gone.violation });
-  if (gone?.removed) out = gone.next;
-  const layerRemoves = gone?.removed ?? false;
-  const layerViolations = layerResults.filter((r) => r.violation);
-  // The more disruptive of the two is what gets reported when both fired:
-  // `graft` adds a block that was not there and `update` only refreshes one,
-  // so saying "update" while a whole section was grafted in understates what
-  // happened to the file. 🔴 Not "the first that is not skip": layer 1 is
-  // planned first, and that order alone decided the label.
-  const layerAction =
-    [GRAFT, UPDATE].find((a) => layerResults.some((r) => r.action === a)) ??
-    (layerRemoves ? UPDATE : SKIP);
-  const layerMigrates = layerResults.some((r) => r.migrates);
+  const layerViolations = settled.violation ? [settled] : [];
+  const layerAction = settled.action;
 
   // The pointer is written because it is the only shape that works in every
   // session, not because `AGENTS.md` is unreadable without it.
@@ -567,8 +518,6 @@ Evidence: ${manager.evidence}. Nothing was written.`,
       nested,
       existed,
       layerAction,
-      layerMigrates,
-      layerRemoves,
       layerViolations,
     }),
   );
@@ -604,35 +553,6 @@ ${guideLine('claude-migration.md')}`);
         '  error on either side. Ask the owner, with the line above in front of\n' +
         '  them, whether the pattern goes or the harness stays local here — and\n' +
         '  do not edit their `.gitignore` on your own account.\n' +
-        guideLine('gitignore.md'),
-    );
-  }
-
-  // 🔴 `skills-lock.json` is asked about **separately**, because this script
-  // does not write it and so it never reaches the block above — while rule 16
-  // requires it committed all the same.
-  //
-  // 📐 And the objection that kept this unwritten turns out to be wrong. It was
-  // "an unconditional warning would be noise in every project that has no
-  // skills", which assumed we had to detect whether skills are used. We do not:
-  // we ask whether **something is actively hiding the lock**, and a pattern only
-  // exists because a person wrote it. A project with no skills has no such
-  // pattern and hears nothing. **The check is noise-free by construction.**
-  //
-  // Measured on a real repo on 2026-09-08: `.claude/` and `.agents/` were
-  // ignored — correct — and `skills-lock.json` was ignored too, which is rule 16
-  // exactly backwards. Nothing said so, and the lock is the one of the three
-  // that has to travel: the other two rebuild from it.
-  const lockIgnored = ignoredAmong(dir, [join(dir, 'skills-lock.json')]);
-  if (lockIgnored.length) {
-    const { source } = lockIgnored[0];
-    console.log(
-      `\n🔴 rule 16 wants \`skills-lock.json\` committed, and this repo hides it:\n` +
-        `  · skills-lock.json — ${source.split(':').slice(0, 2).join(':')}\n` +
-        '  Skills rebuild **from that lock**, so ignoring it leaves every other\n' +
-        '  machine rebuilding something else, or nothing. `.claude/` and\n' +
-        '  `.agents/` are the two that stay ignored. Removing the pattern is the\n' +
-        "  owner's call, and a declared exception is a legitimate answer.\n" +
         guideLine('gitignore.md'),
     );
   }

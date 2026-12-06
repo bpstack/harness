@@ -69,10 +69,9 @@ warning about `CLAUDE.md` or files git would ignore.
 If the project already has an `AGENTS.md`, **the run continues and the report
 gains a `layers` line** saying what happened to that file: `graft` when layer 1
 was added, `update` when it was refreshed, `already current` when neither,
-`REFUSED` when its marks cannot be read — plus `(removes the stack layer 2)` or
-`(migrates from Spanish)` when an old block is cleaned up. **Everything outside
-the marks comes out byte for byte identical**, and the rest of the steps below
-run exactly as they do on a first write.
+`REFUSED` when its marks cannot be read. **Everything outside the marks comes
+out byte for byte identical**, and the rest of the steps below run exactly as
+they do on a first write.
 
 ## Step 2 — Read the project before writing about it
 
@@ -144,16 +143,16 @@ publication, authorisation and idempotence checks. It is deployed by
 
 Read **`~/.claude/reference/init-project/gitignore.md`** and act on it **before
 `--apply`**. Ask the owner with the exact pattern in front of them; never edit a
-`.gitignore` unasked, and treat `skills-lock.json` as a separate question.
+`.gitignore` unasked.
 
-## Step 4 — Ask the owner: the security level, its areas, and where the model goes wrong
+## Step 4 — Ask the owner: the security level, and where the model goes wrong
 
 One conversation, **one question at a time, and wait for each answer**. **If
-your tool can ask with options, use it** for questions 1 and 2 and for the
-areas: the options are the answers listed with each one, and question 1 takes
-several at once. Question 3 and the last one are typed in. What comes out is
-written **outside the marks**, in layer 2. The `security` agent reads it from
-there, so the shape below is not a suggestion.
+your tool can ask with options, use it for every question**: the options are the
+answers listed with each one, question 1 takes several at once, and the owner
+can still type their own. A project with nothing to protect is done in three
+answers. What comes out is written **outside the marks**, in layer 2. The
+`security` agent reads it from there, so the shape below is not a suggestion.
 
 🔴 **If `AGENTS.md` already has a `## Security` section in this shape, show it
 and ask whether it still holds** — do not run the questions again. If it states
@@ -167,6 +166,7 @@ cannot be checked.
    - a login, or user accounts
    - personal data, or money
    - **its own backend** — a server of yours, not a static site behind a CDN
+   - none of these
 
    **None of them → L1. Any of them → L2.**
 
@@ -174,9 +174,11 @@ cannot be checked.
    is declared.** Asked here they are answered by the owner instead of guessed,
    and the two paths cannot then disagree about the same project.
 
-2. **Could a leak harm third parties seriously** (money, health, identity,
-   infrastructure), **or is there an external obligation to meet** (regulation,
-   contract, audit, card payments, regulated sector)? — either one → **L3**.
+2. **Only if the answer to 1 was not "none of these":** **could a leak harm
+   third parties seriously** (money, health, identity, infrastructure), **or is
+   there an external obligation to meet** (regulation, contract, audit, card
+   payments, regulated sector)? — yes or no. Yes → **L3**. A project with no
+   accounts, data or backend does not reach L3.
 
 **The level is the higher of the two, starting from L1. When in doubt, L2.** A
 wrong L1 is worse than none: the agent opens the wrong indexes and returns a
@@ -185,15 +187,15 @@ green worth nothing.
 ### And one that does not set it
 
 3. **Is anything planned that would change these answers?** (accounts, payments,
-   personal data, a client demanding an audit) — **it does not raise the
-   level**; it becomes the `Re-estimate when:` line.
+   personal data, a client demanding an audit) — the option is **"No"**, or the
+   owner types the plan. **It does not raise the level**; it becomes the
+   `Re-estimate when:` line.
 
-### The areas, only at L2 or L3
+### No areas yet
 
-Look at the code and **propose** where each sensitive area lives; the owner
-corrects it — they know where the login is better than any inspection. The area
-names are those of `~/.claude/reference/security/asvs.md` § 7. At L1 there is no
-list: the `security` agent opens no index there.
+The `Areas:` list — which sensitive area lives in which folder — is not asked.
+At L2 or L3 the first `security` review deduces it from the code and proposes it
+whole, ready for the owner to paste into this section. At L1 there is no list.
 
 ### What gets written
 
@@ -202,28 +204,24 @@ list: the `security` agent opens no index there.
 
 **L2** — estimated on <date>: <the answers to 1 and 2, in one line>.
 **Re-estimate when:** <the answer to 3>.
-
-**Areas:**
-
-- Authentication, Session → `src/auth/`
-- API → `src/api/`
 ```
 
-With no answer to question 3, leave the `Re-estimate when:` line out.
+With "No" to question 3, leave the `Re-estimate when:` line out.
 
 🔴 **The fixed words stay in English, whatever language you write in**:
-`## Security`, `estimated on`, `Re-estimate when:`, `Areas:` and the area names.
-The `security` agent looks for them. What follows each one is the owner's, in
-their language.
+`## Security`, `estimated on`, `Re-estimate when:` — and `Areas:` and the area
+names once the list is pasted. The `security` agent looks for them. What follows
+each one is the owner's, in their language.
 
 ### Where the model goes wrong with this code
 
-Ask it plainly: **«Where does an AI get this code wrong?»** 🔴 **The most
-valuable section in the file, and the only one that cannot be inherited**: it
-does not describe the stack, it describes the mistakes made **here**. Write only
-what the owner answers, as symptom → cause → what to do, under
-`## Where the model goes wrong`. **No answer, no section** — generic advice in
-its place is worse than nothing.
+Ask it plainly: **«Where does an AI get this code wrong?»** — the option is
+**"Not yet"**, the usual answer in a new project, or the owner types it. 🔴
+**The most valuable section in the file, and the only one that cannot be
+inherited**: it does not describe the stack, it describes the mistakes made
+**here**. Write only what the owner answers, as symptom → cause → what to do,
+under `## Where the model goes wrong`. **"Not yet", no section** — generic
+advice in its place is worse than nothing.
 
 In a project that already has this section, show it and ask what to add.
 
@@ -257,42 +255,20 @@ CI are **facts, not choices**: they belong to the foundations step, not here. An
 entry saying "the build is broken" has to be withdrawn the day someone fixes it,
 and by then it has been quoted as a reason.
 
-## Step 6 — Skills: hand this one to the owner, and wait
+## Step 6 — Skills: hand this one to the owner
 
-🔴 **You do not run this step. Ask for it and stop until you have an answer.**
-Rule 16 requires it and nothing else in the flow triggers it, so skipping it
-here means it never happens.
+🔴 **You do not run this step** (rule 16). Ask the owner to run
+`npx autoskills --dry-run` in **their own terminal**, once dependencies are
+declared. It **proposes**; the owner decides what is installed, or that the
+project uses none.
 
-Ask the owner to run this in **their own terminal**, once dependencies are
-declared:
-
-```bash
-npx autoskills --dry-run
-```
-
-**Why theirs:** `npx` downloads a package (rule 4), and `autoskills` needs
-**Node ≥ 22.6** while an agent session cannot change its own shell's Node. It
-**proposes**; the owner decides what is installed. _Measured on 2026-08-08: one
-backend-patterns skill was installed almost everywhere, and almost nowhere had a
-backend._
-
-🔴 **The request goes at the TOP of your report.** You may finish the later
-steps — none depends on skills.
-
-| Answer                      | What you do                                                     |
-| --------------------------- | --------------------------------------------------------------- |
-| here is the output          | report what it proposed; **the owner decides what goes in**     |
-| this project uses no skills | **accept it and say so.** Rule 16 only bites where skills exist |
-| not now                     | report it as pending, by name, and do not ask again today       |
-
-🔴 **What you may not do is continue as though you had asked.** A step that
-skips itself in silence is worse than one that is missing.
+The request goes **at the top of your report**; the later steps do not wait for
+it. What you may not do is continue as though you had asked.
 
 **Check each proposal against what you read in steps 2 to 4.** The detector
 reads what is declared, not what is used. One that **contradicts** the code is
-reported as **suspect** with the `file:line` that contradicts it — never an
-opinion. It is a reason to look, not a veto: mark it and hand it over, do not
-drop it.
+reported as **suspect** with the `file:line` that contradicts it — a reason to
+look, not a veto.
 
 ## Step 7 — Verify, do not assume
 
@@ -379,7 +355,7 @@ step had never been mentioned. It had, in the last third.
 - <question> → <answer>
 
 ### Written to layer 2
-- `## Security` — <level, and its areas if L2 or L3>
+- `## Security` — <level>
 - `## Where the model goes wrong` — <what was answered, or "no answer, not written">
 
 

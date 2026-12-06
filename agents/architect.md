@@ -2,7 +2,6 @@
 name: architect
 description: Design and architecture advisor. Think before you build. Read-only.
 kind: agent
-temperature: 0.4
 tools: read, grep, glob, bash
 bash-allow:
   - git log *

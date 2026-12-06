@@ -4,11 +4,13 @@
 //
 //   node bin/sync-global.mjs --dest /tmp/try
 //   node bin/sync-global.mjs --dest /tmp/try --apply
+//   node bin/sync-global.mjs --dest /tmp/try --remove [--apply]
 //
 // **Dry-run by default**, and it also **deletes** — but only a file that
 // carries the harness mark and is no longer in the source.
 // A renamed agent does not stay alive; a file without the mark is someone's,
-// and it is named and left alone. `reference/` is never pruned.
+// and it is named and left alone. `reference/` is never pruned by a sync; only
+// `--remove` takes it out, and only behind the install seal.
 //
 // 🔴 `--dest` is required, and that is deliberate for now. Writing into the
 // real config would put two sources behind one destination, and the last one
@@ -22,6 +24,7 @@ import {
   readdirSync,
   mkdirSync,
   rmSync,
+  rmdirSync,
   existsSync,
   statSync,
 } from 'node:fs';
@@ -46,7 +49,7 @@ const keyFor = (dest, dir) => relative(dest, dir).split(sep).join('/');
 // The install seal: which version is on this machine, since when, for which
 // tools, and where the clone is — the commands find the scripts through
 // `source`.
-export const SEAL = join('.claude', 'harness', 'install.json');
+const SEAL = join('.claude', 'harness', 'install.json');
 
 // The clone's commit, marked `-dirty` when it has uncommitted changes: a seal
 // must not claim a clean version it was not installed from.
@@ -108,114 +111,14 @@ export function foreignNotice(foreign, folder) {
   );
 }
 
-// 🔴 The shared reference goes to `.claude/reference/` whichever tool asked for
-// it, and the commands that read it — `init-project`, `propagate`,
-// `write-docs` — run as `build`, under this config's rules. The four subagents
-// carry their own rule for it since ADR-039. Whether opencode lets `build` read
-// there depends on its version, and the two answer differently with no rule at
-// all:
-//
-// - **V1**, `permission.external_directory`: an object of pattern → verdict,
-//   or one verdict for every path. Unset, it **asks**, so the subagent stops
-//   mid-review to ask — or, unattended, reviews without the sheet.
-// - **V2**, `permissions`: an array of `{ action, resource, effect }` where the
-//   **last matching rule wins**. With no rule for it, `external_directory` is
-//   **allowed** — the base policy allows everything but `.env`.
-//
-// 🔴 The config does not say which version reads it — no version key, the same
-// `$schema` — so the shape of the rules is what places it. A config with
-// neither shape cannot be placed, and its notice says what each version does
-// instead of guessing which one it is talking to.
-//
-// 📐 That it can read there **was measured in execution on 2026-08-07**: the
-// `security` subagent opened the sheet and quoted four requirements with their
-// line numbers. What was never checked is who puts the rule there. **Nobody
-// does** — this tool writes agents and commands, never config, and the machine
-// where it was measured already had the line from months earlier. That is
-// exactly the shape of "it works because the old harness was here first".
-//
-// ⚠️ Reported, never written. `opencode.json` is the owner's, like the settings
-// file beside it. And the failure it prevents is loud, not silent: the agent
-// says in its header that it had no sheet and marks every finding as its own
-// judgement — a worse review, not a false one.
-export function opencodePermission(config, home) {
-  if (config === null) return null; // no opencode here: nothing to say
-  const why =
-    'The commands `init-project`, `propagate` and `write-docs` read from ' +
-    'there as `build`, so without it they stop to ask mid-run.';
-  const v1Rule =
-    '`"permission": { "external_directory": { "~/.claude/reference/**": ' +
-    '"allow" } }`';
-  const own = 'This harness does not write that file.';
-
-  if (Array.isArray(config.permissions)) {
-    const effect = v2Effect(config.permissions, home);
-    if (effect === 'allow') return null;
-    return (
-      '📌 In `opencode.json`, the last `permissions` rule for ' +
-      '`external_directory` that matches `~/.claude/reference/` says ' +
-      `**${effect}**, and in opencode V2 the last match wins. ${why} Add, ` +
-      'after it, `{ "action": "external_directory", "resource": ' +
-      `"~/.claude/reference/*", "effect": "allow" }\`. ${own}`
-    );
-  }
-
-  const external = config.permission?.external_directory;
-  // A blanket allow covers it, and so does any rule naming the reference path.
-  if (external === 'allow') return null;
-  if (
-    external &&
-    typeof external === 'object' &&
-    Object.entries(external).some(
-      ([pattern, verdict]) =>
-        verdict === 'allow' && pattern.includes('.claude/reference'),
-    )
-  )
-    return null;
-  if (config.permission !== undefined)
-    return (
-      '📌 `opencode.json` has no rule letting agents read ' +
-      '`~/.claude/reference/**`, and in opencode V1 ' +
-      `\`permission.external_directory\` defaults to **ask**. ${why} Add ` +
-      `${v1Rule}. ${own}`
-    );
-  return (
-    '📌 `opencode.json` has no rule letting agents read ' +
-    '`~/.claude/reference/`. On opencode V2 none is needed — ' +
-    '`external_directory` is allowed by default — and this can be ignored. ' +
-    `On V1 it defaults to **ask**: ${why} Add ${v1Rule}. ${own}`
-  );
-}
-
-// What V2 decides for the sheet: the effect of the last `external_directory`
-// rule whose resource matches it, or the base policy's allow when none does.
-// The path is the one opencode compares, with forward slashes, and a leading
-// `~` or `$HOME` in a rule is expanded the way opencode does on load.
-function v2Effect(rules, home) {
-  const root = homeRoot(home);
-  const sheet = `${root}/.claude/reference/security/asvs.md`;
-  const expand = (resource) =>
-    slashes(resource).replace(/^(~|\$HOME)(?=\/|$)/, () => root);
-  return rules.reduce(
-    (effect, rule) =>
-      typeof rule?.action === 'string' &&
-      typeof rule.resource === 'string' &&
-      typeof rule.effect === 'string' &&
-      wildcard(rule.action, 'external_directory') &&
-      wildcard(expand(rule.resource), sheet)
-        ? rule.effect
-        : effect,
-    'allow',
-  );
-}
-
 const slashes = (path) => path.replaceAll('\\', '/');
 // The home with forward slashes and no trailing one, ready to prefix a path.
 const homeRoot = (home) => slashes(home).replace(/\/+$/, '');
 
-// V2 wildcards match the whole value: `*` is any run of characters, `/`
-// included, and `?` exactly one. Case is ignored as on Windows; elsewhere that
-// can only take a rule differing in case for a match, never invent a notice.
+// opencode V2 wildcards match the whole value: `*` is any run of characters,
+// `/` included, and `?` exactly one. Case is ignored as on Windows; elsewhere
+// that can only take an entry differing in case for a match, never invent a
+// notice.
 const wildcard = (pattern, value) =>
   new RegExp(
     `^${pattern
@@ -225,60 +128,11 @@ const wildcard = (pattern, value) =>
     'i',
   ).test(value);
 
-// V2 nests the servers under `mcp.servers`; V1 put them straight under `mcp`.
-export function opencodeServers(config) {
-  const mcp = config?.mcp ?? {};
-  const servers =
-    mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp;
-  return Object.keys(servers);
-}
-
-// Layer 1 tells every project to check documentation through Context7 (rule
-// 17), so a machine without it is said at install time, not mid-task.
-// Read, never written. `null` means the tool is not being
-// written here, so nothing is said about it.
-export function context7Notice({ claude, opencode }) {
-  const lacks = (names) => names && !names.some((n) => /context7/i.test(n));
-  const missing = [
-    lacks(claude) && '`~/.claude.json` (`mcpServers`)',
-    lacks(opencode) &&
-      '`~/.config/opencode/opencode.json` (`mcp.servers`, or `mcp` on V1)',
-  ].filter(Boolean);
-  if (!missing.length) return null;
-  return (
-    `📌 No Context7 MCP server in ${missing.join(' or ')}. Rule 17 has ` +
-    'agents check library documentation through it. If it reaches you ' +
-    'through a plugin or a connector it does not show there, and this can be ' +
-    'ignored. This harness does not write that file.'
-  );
-}
-
-// 🔴 A file this harness never manages, sitting where it will be read anyway.
-// `~/.claude/CLAUDE.md` is the user-level memory: Claude Code loads it in
-// **every** session, alongside whatever the project carries — and in a folder
-// with no `AGENTS.md` it is the only thing loaded at all.
-//
-// This tool does not write it, does not delete it and must not: those rules are
-// the owner's, like the settings file next to it. But saying nothing is its own
-// failure, measured on 2026-09-07: it sits outside every managed folder, so it
-// never appears in the foreign notice either. **A file that is read on every
-// session and mentioned by nothing is one nobody remembers is there.**
-export function unmanagedMemory(present) {
-  if (!present) return null;
-  return (
-    '📌 There is a `CLAUDE.md` at the destination root. This harness does not ' +
-    'write it, delete it or update it: those rules are yours, and Claude Code ' +
-    'loads them in every session — in a folder with no `AGENTS.md` they are ' +
-    'the only ones it loads. Keep in it what must hold **without** a project; ' +
-    'what a project needs arrives in its own `AGENTS.md`.'
-  );
-}
-
-// 🔴 The same file, from opencode's side. V1 loaded `~/.claude/CLAUDE.md` as
-// global rules whenever `~/.config/opencode/AGENTS.md` did not exist; V2
-// recognises `AGENTS.md` only, and reads that one plus whatever `instructions`
-// lists. So a machine that moves to V2 loses those rules in opencode **without
-// a word**, while Claude Code keeps loading them.
+// 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
+// loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
+// exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
+// `instructions` lists. So a machine that moves to V2 loses those rules in
+// opencode **without a word**, while Claude Code keeps loading them.
 //
 // Silent when `instructions` already names it. An entry counts the way V2
 // resolves it: `~/` from the home, an absolute path as written, a glob as a
@@ -318,6 +172,7 @@ export function parseArgs(argv) {
   return {
     apply: argv.includes('--apply'),
     check: argv.includes('--check'),
+    remove: argv.includes('--remove'),
     dest: at > -1 ? argv[at + 1] : null,
     // Writes opencode even where its directory is not there yet.
     opencode: argv.includes('--opencode'),
@@ -490,9 +345,9 @@ export function planSync({
     }
   }
 
-  // A config file that is absent, or unreadable, answers the same as one
-  // without the rule: the notice is about what the agent will find, not about
-  // whose fault it is.
+  // An `opencode.json` that is absent, or unreadable, answers the same as one
+  // that does not list the file: the notice is about what the agent will load,
+  // not about whose fault it is.
   const readJson = (file) => {
     try {
       return JSON.parse(readFileSync(file, 'utf8'));
@@ -501,11 +356,8 @@ export function planSync({
     }
   };
 
-  // Read on every session and managed by nobody: it has to be named, or it is
-  // a file nobody remembers is there.
+  // The user-level memory, which opencode V2 may not load.
   const memory = existsSync(join(dest, '.claude', 'CLAUDE.md'));
-  const unmanaged = unmanagedMemory(memory);
-  if (unmanaged) foreign.push(unmanaged);
 
   // Only where opencode is actually being written to: telling a Claude-only
   // machine to edit a config it does not have is the noise this file avoids.
@@ -514,17 +366,6 @@ export function planSync({
     : null;
   const unloaded = opencodeMemory(memory, opencode, dest);
   if (unloaded) foreign.push(unloaded);
-
-  const permission = opencodePermission(opencode, dest);
-  if (permission) foreign.push(permission);
-
-  // `~/.claude.json` sits at the home root, not under `.claude`. Only the
-  // server names are looked at: the entries may carry an API key.
-  const context7 = context7Notice({
-    claude: Object.keys(readJson(join(dest, '.claude.json')).mcpServers ?? {}),
-    opencode: opencode && opencodeServers(opencode),
-  });
-  if (context7) foreign.push(context7);
 
   return { writes, prunes, collisions, warnings, foreign };
 }
@@ -575,8 +416,98 @@ export function render(
   return lines.join('\n');
 }
 
+// ── Taking the install out: --remove ─────────────────────────────────────────
+//
+// 🔴 Installing something you cannot remove turns a trial into a commitment.
+// This claims only what it can prove is ours: an agent or command carrying the
+// mark, and — behind the install seal — the files under `reference/` this clone
+// still ships. Both tools are cleaned whether or not opencode is installed:
+// taking something out must not depend on detecting it.
+
+const REFERENCE = join('.claude', 'reference');
+
+// `reference/` at the destination holds this clone's `reference/` plus its
+// `templates/` under `reference/templates/`.
+function shippedHere(rel) {
+  const [head, ...rest] = rel.split('/');
+  if (head === 'templates' && existsSync(join(REPO, 'templates', ...rest))) {
+    return true;
+  }
+  return existsSync(join(REPO, 'reference', ...rel.split('/')));
+}
+
+export function planRemove(dest) {
+  // With no source, every marked agent and command is a spare: the prune list
+  // of an ordinary sync is exactly what --remove takes.
+  const { prunes } = planSync({
+    dest,
+    read: () => [],
+    targets: Object.keys(LAYOUT),
+  });
+  const files = prunes.map((p) => p.path);
+  const spare = [];
+  const seal = existsSync(join(dest, SEAL)) ? join(dest, SEAL) : null;
+  // 🔴 `reference/` cannot carry the mark (a CSV, a PDF), so only the seal
+  // proves this harness put it there — without it, the paths may be another
+  // install's (measured 2026-09-17: 28 files of the old harness). With it,
+  // what this clone still ships goes; anything else is named and left.
+  for (const rel of seal ? walk(join(dest, REFERENCE)) : []) {
+    (shippedHere(rel) ? files : spare).push(join(dest, REFERENCE, rel));
+  }
+  if (!files.length && !seal) return { dest, unclaimed: true };
+  return { dest, files, spare, seal };
+}
+
+export function renderRemove(plan, { apply }) {
+  if (plan.unclaimed) {
+    return (
+      `nothing of this harness at ${plan.dest}: no install seal and no file\n` +
+      'carrying its mark, so it removes nothing.'
+    );
+  }
+  const name = (f) => keyFor(plan.dest, f);
+  const lines = [`destination  ${plan.dest}`, `${plan.files.length} to delete`];
+  for (const f of plan.files) lines.push(`  · ${name(f)}`);
+  if (plan.spare.length) {
+    lines.push(
+      '',
+      `⚠️  ${plan.spare.length} under reference/ this harness no longer ships — left alone:`,
+      ...plan.spare.map((f) => `  · ${name(f)}`),
+    );
+  }
+  lines.push(
+    '',
+    'Agents and commands without the harness mark stay.' +
+      (plan.seal ? ' The install seal goes last.' : ''),
+  );
+  if (!apply) lines.push('', 'Dry run. Nothing removed. Add --apply.');
+  return lines.join('\n');
+}
+
+// Empty folders under `dir`, deepest first, and `dir` itself if it ends up
+// empty. A folder holding anything at all is left alone.
+function removeEmpty(dir) {
+  if (!existsSync(dir)) return 0;
+  let gone = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) gone += removeEmpty(join(dir, entry.name));
+  }
+  try {
+    if (readdirSync(dir).length === 0) {
+      rmdirSync(dir);
+      gone += 1;
+    }
+  } catch {
+    // Not being able to remove an empty folder is not a failure: the files
+    // are gone, which is what was asked.
+  }
+  return gone;
+}
+
 if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
-  const { apply, check, dest, opencode } = parseArgs(process.argv.slice(2));
+  const { apply, check, remove, dest, opencode } = parseArgs(
+    process.argv.slice(2),
+  );
 
   // 🔴 The reason `--dest` is required is about **writing**: two sources behind
   // one destination, and the last to run wins silently. `--check` writes
@@ -591,8 +522,10 @@ if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
   if (!home) {
     console.log(
       'usage: node bin/sync-global.mjs --dest <folder> [--apply]\n' +
+        '       node bin/sync-global.mjs --dest <folder> --remove [--apply]\n' +
         '\n--dest is required to write: putting two sources behind one\n' +
-        'destination means the last to run wins, silently. `--check` reads\n' +
+        'destination means the last to run wins, silently. `--remove` needs\n' +
+        'it too: the folder to clean is never assumed. `--check` reads\n' +
         'only, so it defaults to your home.',
     );
     process.exit(2);
@@ -633,6 +566,44 @@ if (process.argv[1] && process.argv[1].endsWith('sync-global.mjs')) {
     });
     console.log(text);
     process.exit(cuts ? 1 : 0);
+  }
+
+  if (remove) {
+    const plan = planRemove(root);
+    console.log(renderRemove(plan, { apply }));
+    if (apply && !plan.unclaimed) {
+      let removed = 0;
+      for (const f of plan.files) {
+        try {
+          rmSync(f);
+          removed += 1;
+        } catch (e) {
+          // Already absent is the goal, not a failure. Anything else is
+          // reported and the pass keeps going: stopping half way is how a
+          // removal leaves the mess it exists to prevent.
+          if (e.code !== 'ENOENT')
+            console.log(`⚠️  ${f} → ${e.code ?? e.message}`);
+        }
+      }
+      // The seal goes last: while it exists, a run interrupted halfway can be
+      // repeated and will remove what is left.
+      if (plan.seal) rmSync(plan.seal);
+      const managed = Object.values(LAYOUT).flatMap((layout) =>
+        KINDS.map((kind) => layout(root, kind)),
+      );
+      const dirs = [
+        ...managed,
+        join(root, REFERENCE),
+        join(root, dirname(SEAL)),
+      ].reduce((n, d) => n + removeEmpty(d), 0);
+      console.log(
+        `\n${removed} removed` +
+          (plan.seal ? ', plus the install seal' : '') +
+          (dirs ? `, and ${dirs} empty folder(s)` : '') +
+          `, in ${root}.`,
+      );
+    }
+    process.exit(0);
   }
 
   const { targets, why } = chooseHarnesses({
