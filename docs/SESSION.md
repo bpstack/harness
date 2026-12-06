@@ -14,29 +14,24 @@ the merge into `main`**, in a commit of their own.
 
 ## State
 
-| What                     | Where                                                                    |
-| ------------------------ | ------------------------------------------------------------------------ |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1, 2, 5 closed |
-| Phase 4 (§ 4.1)          | **in parallel**, branch `refactor/reduce-sync-global`, see below         |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below            |
-| Pending checks           | ❓ 1–6 at the top of the plan; 5 and 6 are blocked, see below            |
+| What                     | Where                                                                       |
+| ------------------------ | --------------------------------------------------------------------------- |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1, 2, 3, 5 closed |
+| Phase 4 (§ 4.1)          | **in parallel**, branch `refactor/reduce-sync-global`, see below            |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, see «Watch out» below               |
+| Pending checks           | ❓ 1–6 at the top of the plan; 5 and 6 are blocked, see below               |
 
 ## ⚠️ Start here
 
-1. **Phase 3 of the roadmap — old marks, `layer2`, `marks-guard`.** Start by
-   **re-measuring with Qwen** (see «Delegating» below): the Spanish marks
-   (`capa1`/`capa2`, `inicio`/`fin`), `layer2`, and the retired families
-   (`reglas`, `reparaciones`) in **every harnessed project** — the plan's
-   figures are from 2026-12-06 («Paso 4»). Check its report by re-running its
-   commands, then propose file by file and **stop for the owner's go-ahead**
-   before editing.
-2. **The plan undercounts `layer2`:** it says only an old clone carries it, but
-   this repo's own `AGENTS.md` does too («No stack module»). Found by the
-   `--remove` guard on 2026-12-06. It goes in phase 3, by hand: nothing
-   propagates into the harness itself.
-3. **Stay out of phase 4's files.** Phase 3 does not touch
-   `bin/sync-global.mjs`, `lib/dialects.mjs` or the `temperature` of the agents:
-   those are phase 4's, on the other branch.
+1. **Phase 6 of the roadmap — `/init-project`, `/propagate` and the `security`
+   agent** (plan § 8, § 9.1). Its dependency, phase 3, is closed. Measure first,
+   propose file by file and **stop for the owner's go-ahead** before editing. It
+   also carries the `readTextsIn` simplification left open by phase 3.
+2. **Stay out of phase 4's files.** Not `bin/sync-global.mjs`,
+   `lib/dialects.mjs`, `tests/bin/sync-global.test.mjs`, nor the `temperature`
+   of the agents. 🔴 **Phase 6 edits `agents/security.md`, whose `temperature`
+   is phase 4's:** tell the owner before touching that file, or wait for phase 4
+   to merge here.
 
 ## The parallel branch
 
@@ -76,12 +71,19 @@ deleted.
 - **Checked before use:** its commands are run again here, and a figure that
   does not reproduce is not used (rule 1). The first report missed one test of
   17 by searching single quotes only. **Then the report is deleted.**
+- **Give it `rg`, not `grep`, for regex sweeps.** Git Bash's GNU grep 3.0 does
+  not match `\b` after a group or a class: the phase 3 sweep, as written,
+  returned zero everywhere. Qwen caught it and switched to `rg`.
 
 ## Waiting on the owner
 
-- **Three ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and
-  `ADR-pending:pnpm-short-form` and `ADR-pending:remove-flag` in
-  `DECISIONS-pending.md`. Only the owner accepts them.
+- **Four ADRs are `🔶 proposed`:** ADR-040 in `DECISIONS.md`, and
+  `ADR-pending:pnpm-short-form`, `ADR-pending:remove-flag` and
+  `ADR-pending:english-marks-only` in `DECISIONS-pending.md`. Only the owner
+  accepts them.
+- **The 14 retired marks** (`reglas:inicio`, `reparaciones:inicio/fin`) left in
+  8 projects are plain text now: deleting them by hand is optional, and the
+  owner's.
 - **The Qwen reports** of phase 2 are still in `.local/reports/`: delete them or
   keep them, the owner's call.
 - **The push, with its PR.** CI runs only on pushes to `main` and on pull
