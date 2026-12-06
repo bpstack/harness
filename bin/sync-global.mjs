@@ -111,114 +111,14 @@ export function foreignNotice(foreign, folder) {
   );
 }
 
-// 🔴 The shared reference goes to `.claude/reference/` whichever tool asked for
-// it, and the commands that read it — `init-project`, `propagate`,
-// `write-docs` — run as `build`, under this config's rules. The four subagents
-// carry their own rule for it since ADR-039. Whether opencode lets `build` read
-// there depends on its version, and the two answer differently with no rule at
-// all:
-//
-// - **V1**, `permission.external_directory`: an object of pattern → verdict,
-//   or one verdict for every path. Unset, it **asks**, so the subagent stops
-//   mid-review to ask — or, unattended, reviews without the sheet.
-// - **V2**, `permissions`: an array of `{ action, resource, effect }` where the
-//   **last matching rule wins**. With no rule for it, `external_directory` is
-//   **allowed** — the base policy allows everything but `.env`.
-//
-// 🔴 The config does not say which version reads it — no version key, the same
-// `$schema` — so the shape of the rules is what places it. A config with
-// neither shape cannot be placed, and its notice says what each version does
-// instead of guessing which one it is talking to.
-//
-// 📐 That it can read there **was measured in execution on 2026-08-07**: the
-// `security` subagent opened the sheet and quoted four requirements with their
-// line numbers. What was never checked is who puts the rule there. **Nobody
-// does** — this tool writes agents and commands, never config, and the machine
-// where it was measured already had the line from months earlier. That is
-// exactly the shape of "it works because the old harness was here first".
-//
-// ⚠️ Reported, never written. `opencode.json` is the owner's, like the settings
-// file beside it. And the failure it prevents is loud, not silent: the agent
-// says in its header that it had no sheet and marks every finding as its own
-// judgement — a worse review, not a false one.
-export function opencodePermission(config, home) {
-  if (config === null) return null; // no opencode here: nothing to say
-  const why =
-    'The commands `init-project`, `propagate` and `write-docs` read from ' +
-    'there as `build`, so without it they stop to ask mid-run.';
-  const v1Rule =
-    '`"permission": { "external_directory": { "~/.claude/reference/**": ' +
-    '"allow" } }`';
-  const own = 'This harness does not write that file.';
-
-  if (Array.isArray(config.permissions)) {
-    const effect = v2Effect(config.permissions, home);
-    if (effect === 'allow') return null;
-    return (
-      '📌 In `opencode.json`, the last `permissions` rule for ' +
-      '`external_directory` that matches `~/.claude/reference/` says ' +
-      `**${effect}**, and in opencode V2 the last match wins. ${why} Add, ` +
-      'after it, `{ "action": "external_directory", "resource": ' +
-      `"~/.claude/reference/*", "effect": "allow" }\`. ${own}`
-    );
-  }
-
-  const external = config.permission?.external_directory;
-  // A blanket allow covers it, and so does any rule naming the reference path.
-  if (external === 'allow') return null;
-  if (
-    external &&
-    typeof external === 'object' &&
-    Object.entries(external).some(
-      ([pattern, verdict]) =>
-        verdict === 'allow' && pattern.includes('.claude/reference'),
-    )
-  )
-    return null;
-  if (config.permission !== undefined)
-    return (
-      '📌 `opencode.json` has no rule letting agents read ' +
-      '`~/.claude/reference/**`, and in opencode V1 ' +
-      `\`permission.external_directory\` defaults to **ask**. ${why} Add ` +
-      `${v1Rule}. ${own}`
-    );
-  return (
-    '📌 `opencode.json` has no rule letting agents read ' +
-    '`~/.claude/reference/`. On opencode V2 none is needed — ' +
-    '`external_directory` is allowed by default — and this can be ignored. ' +
-    `On V1 it defaults to **ask**: ${why} Add ${v1Rule}. ${own}`
-  );
-}
-
-// What V2 decides for the sheet: the effect of the last `external_directory`
-// rule whose resource matches it, or the base policy's allow when none does.
-// The path is the one opencode compares, with forward slashes, and a leading
-// `~` or `$HOME` in a rule is expanded the way opencode does on load.
-function v2Effect(rules, home) {
-  const root = homeRoot(home);
-  const sheet = `${root}/.claude/reference/security/asvs.md`;
-  const expand = (resource) =>
-    slashes(resource).replace(/^(~|\$HOME)(?=\/|$)/, () => root);
-  return rules.reduce(
-    (effect, rule) =>
-      typeof rule?.action === 'string' &&
-      typeof rule.resource === 'string' &&
-      typeof rule.effect === 'string' &&
-      wildcard(rule.action, 'external_directory') &&
-      wildcard(expand(rule.resource), sheet)
-        ? rule.effect
-        : effect,
-    'allow',
-  );
-}
-
 const slashes = (path) => path.replaceAll('\\', '/');
 // The home with forward slashes and no trailing one, ready to prefix a path.
 const homeRoot = (home) => slashes(home).replace(/\/+$/, '');
 
-// V2 wildcards match the whole value: `*` is any run of characters, `/`
-// included, and `?` exactly one. Case is ignored as on Windows; elsewhere that
-// can only take a rule differing in case for a match, never invent a notice.
+// opencode V2 wildcards match the whole value: `*` is any run of characters,
+// `/` included, and `?` exactly one. Case is ignored as on Windows; elsewhere
+// that can only take an entry differing in case for a match, never invent a
+// notice.
 const wildcard = (pattern, value) =>
   new RegExp(
     `^${pattern
@@ -228,60 +128,11 @@ const wildcard = (pattern, value) =>
     'i',
   ).test(value);
 
-// V2 nests the servers under `mcp.servers`; V1 put them straight under `mcp`.
-export function opencodeServers(config) {
-  const mcp = config?.mcp ?? {};
-  const servers =
-    mcp.servers && typeof mcp.servers === 'object' ? mcp.servers : mcp;
-  return Object.keys(servers);
-}
-
-// Layer 1 tells every project to check documentation through Context7 (rule
-// 17), so a machine without it is said at install time, not mid-task.
-// Read, never written. `null` means the tool is not being
-// written here, so nothing is said about it.
-export function context7Notice({ claude, opencode }) {
-  const lacks = (names) => names && !names.some((n) => /context7/i.test(n));
-  const missing = [
-    lacks(claude) && '`~/.claude.json` (`mcpServers`)',
-    lacks(opencode) &&
-      '`~/.config/opencode/opencode.json` (`mcp.servers`, or `mcp` on V1)',
-  ].filter(Boolean);
-  if (!missing.length) return null;
-  return (
-    `📌 No Context7 MCP server in ${missing.join(' or ')}. Rule 17 has ` +
-    'agents check library documentation through it. If it reaches you ' +
-    'through a plugin or a connector it does not show there, and this can be ' +
-    'ignored. This harness does not write that file.'
-  );
-}
-
-// 🔴 A file this harness never manages, sitting where it will be read anyway.
-// `~/.claude/CLAUDE.md` is the user-level memory: Claude Code loads it in
-// **every** session, alongside whatever the project carries — and in a folder
-// with no `AGENTS.md` it is the only thing loaded at all.
-//
-// This tool does not write it, does not delete it and must not: those rules are
-// the owner's, like the settings file next to it. But saying nothing is its own
-// failure, measured on 2026-09-07: it sits outside every managed folder, so it
-// never appears in the foreign notice either. **A file that is read on every
-// session and mentioned by nothing is one nobody remembers is there.**
-export function unmanagedMemory(present) {
-  if (!present) return null;
-  return (
-    '📌 There is a `CLAUDE.md` at the destination root. This harness does not ' +
-    'write it, delete it or update it: those rules are yours, and Claude Code ' +
-    'loads them in every session — in a folder with no `AGENTS.md` they are ' +
-    'the only ones it loads. Keep in it what must hold **without** a project; ' +
-    'what a project needs arrives in its own `AGENTS.md`.'
-  );
-}
-
-// 🔴 The same file, from opencode's side. V1 loaded `~/.claude/CLAUDE.md` as
-// global rules whenever `~/.config/opencode/AGENTS.md` did not exist; V2
-// recognises `AGENTS.md` only, and reads that one plus whatever `instructions`
-// lists. So a machine that moves to V2 loses those rules in opencode **without
-// a word**, while Claude Code keeps loading them.
+// 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
+// loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
+// exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
+// `instructions` lists. So a machine that moves to V2 loses those rules in
+// opencode **without a word**, while Claude Code keeps loading them.
 //
 // Silent when `instructions` already names it. An entry counts the way V2
 // resolves it: `~/` from the home, an absolute path as written, a glob as a
@@ -494,9 +345,9 @@ export function planSync({
     }
   }
 
-  // A config file that is absent, or unreadable, answers the same as one
-  // without the rule: the notice is about what the agent will find, not about
-  // whose fault it is.
+  // An `opencode.json` that is absent, or unreadable, answers the same as one
+  // that does not list the file: the notice is about what the agent will load,
+  // not about whose fault it is.
   const readJson = (file) => {
     try {
       return JSON.parse(readFileSync(file, 'utf8'));
@@ -505,11 +356,8 @@ export function planSync({
     }
   };
 
-  // Read on every session and managed by nobody: it has to be named, or it is
-  // a file nobody remembers is there.
+  // The user-level memory, which opencode V2 may not load.
   const memory = existsSync(join(dest, '.claude', 'CLAUDE.md'));
-  const unmanaged = unmanagedMemory(memory);
-  if (unmanaged) foreign.push(unmanaged);
 
   // Only where opencode is actually being written to: telling a Claude-only
   // machine to edit a config it does not have is the noise this file avoids.
@@ -518,17 +366,6 @@ export function planSync({
     : null;
   const unloaded = opencodeMemory(memory, opencode, dest);
   if (unloaded) foreign.push(unloaded);
-
-  const permission = opencodePermission(opencode, dest);
-  if (permission) foreign.push(permission);
-
-  // `~/.claude.json` sits at the home root, not under `.claude`. Only the
-  // server names are looked at: the entries may carry an API key.
-  const context7 = context7Notice({
-    claude: Object.keys(readJson(join(dest, '.claude.json')).mcpServers ?? {}),
-    opencode: opencode && opencodeServers(opencode),
-  });
-  if (context7) foreign.push(context7);
 
   return { writes, prunes, collisions, warnings, foreign };
 }

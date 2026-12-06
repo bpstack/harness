@@ -400,6 +400,12 @@
 - **Revised by:** ADR-039 — the subagents reach `reference/` through a rule in
   their own frontmatter; the installer's warning now covers the commands, which
   still depend on `opencode.json`.
+- **Revised by:** ADR-pending:no-permission-notice — the installer no longer
+  checks opencode's `external_directory` rule. It still never writes tool
+  configuration.
+- **Revised by:** ADR-pending:no-context7-notice — the installer no longer reads
+  `~/.claude.json`; of the tool configs it reads only `opencode.json`, for
+  `instructions`.
 - **Date:** 2026-09-15
 - **Decision:** The global installer writes only into the folders it creates:
   `~/.claude/{agents,commands,reference}` and
@@ -512,6 +518,10 @@
 - **Revised by:** ADR-039 — in opencode the subagents are an allow-list of
   everything, not only of the shell, and each carries its own rule for
   `reference/`. Opencode V1 is no longer written.
+- **Revised by:** ADR-pending:no-permission-notice — the installer no longer
+  warns about the `reference/` rule: in V2, with no rule, it is allowed, and
+  where the owner blocks it the failure is loud — a command running as `build`
+  stops to ask.
 - **Date:** 2026-09-17
 - **Decision:** The harness serves **both Claude Code and opencode**; it does
   not choose one. Commands are generated in two dialects from one source so the
@@ -540,6 +550,8 @@
 ## ADR-027 — Official docs and MCPs are consulted, never silenced, and Context7 is the project's MCP
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:no-context7-notice — the installer no longer warns
+  when Context7 is missing. Rule 17 and its duty to report stand.
 - **Date:** 2026-09-18
 - **Decision:** Official documentation and MCPs are always consulted and never
   silenced. If what they say clashes with an ADR, the clash is reported, not
@@ -838,6 +850,8 @@
 ## ADR-039 — In opencode the subagents are an allow-list, Context7 included, and only V2 is written
 
 - **Status:** ✅ accepted (2026-11-11)
+- **Revised by:** ADR-pending:no-temperature — the agents no longer carry
+  `temperature`, so nothing goes under `request.body`. The rest stands.
 - **Decision:** The four subagents are written in opencode's native V2 format:
   `permissions` opens with a deny-all and then allows only what the source lists
   — `read`, `grep`, `glob`, the `bash-allow` commands, and the MCP servers named

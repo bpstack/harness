@@ -87,3 +87,49 @@ citation uses that name and is updated when the number is given:
   format nobody writes, with tests to keep it alive; keeping only the half of
   `marks-guard` that looks for invented families — in this repo only `AGENTS.md`
   and the test fixtures carry marks.
+
+## ADR-pending:no-temperature — The agents no longer carry `temperature`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** The `temperature` field is deleted from the four agents, and
+  `lib/dialects.mjs` no longer writes it under `request.body` for opencode nor
+  warns that it is not applied. This revises ADR-039 on that point only; the
+  allow-list, Context7 and V2-only stand.
+- **Reason:** Neither tool applies it. Claude Code's subagent frontmatter has 19
+  fields and `temperature` is not one; a field it does not recognise is ignored
+  without an error (<https://code.claude.com/docs/en/sub-agents>, read
+  2026-12-06). opencode V2 stores `request` but does not send it: read in its
+  source at 2.2.5 and 2.2.7, and again at the `v2.4.5` tag on 2026-12-06, where
+  `config/plugin/agent.ts` stores it and `session/model-request.ts` reads only
+  `agent.system`. The field tuned nothing, and its warning took 4 of the 9 lines
+  of «What does not travel» on every install that writes opencode.
+
+## ADR-pending:no-permission-notice — `sync-global` no longer checks opencode's permission for `reference/`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `opencodePermission` is deleted from `bin/sync-global.mjs`, with
+  its V1 and V2 branches and its tests. The installer no longer reads the
+  `external_directory` rules of `opencode.json`. It still never writes tool
+  configuration, and the four subagents keep their own rule for
+  `~/.claude/reference/` (ADR-039). This revises ADR-021 and ADR-026 on the
+  warning only.
+- **Reason:** The V1 branches advised on a format this harness stopped writing
+  with ADR-039. In V2, with no rule for it, `external_directory` is allowed, so
+  the notice could only fire when the owner had put an `ask` or a `deny` on top
+  of it — a choice of theirs. The failure it prevented is loud, not silent: a
+  command running as `build` stops to ask, and a subagent without the sheet says
+  so in its header. Against that, it was about 100 lines of code and 180 of
+  tests, and on the main PC it never fired.
+
+## ADR-pending:no-context7-notice — `sync-global` no longer checks that Context7 is configured
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** `context7Notice` and `opencodeServers` are deleted from
+  `bin/sync-global.mjs`, with their tests, and the installer no longer reads
+  `~/.claude.json`. This revises ADR-027 on the install-time warning only —
+  Context7 is still the MCP every project uses, and rule 17 still has the agent
+  say so when it does not answer — and ADR-021, whose installer read that file.
+- **Reason:** It checked at install time what rule 17 already demands at run
+  time, where the failure shows. On the main PC the notice never fired. Not
+  opening `~/.claude.json` also takes away a read of a file whose entries may
+  carry an API key.
