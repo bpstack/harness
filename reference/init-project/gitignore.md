@@ -1,7 +1,9 @@
 # Init-project — files git ignores
 
-Read when the generator reports that git ignores one of the files it is about to
-create. Act on it before `--apply`.
+> **What it answers:** how to handle the generator's warning that git ignores a
+> file it is about to create. · **Who reads it:** the agent running
+> `/init-project`, only when that warning appears. · **How it is pruned:** it
+> leaves when the command no longer checks whether git ignores what it writes.
 
 The generator asked **git** — not the `.gitignore` — which of the files it is
 about to create fall under an ignore pattern, and printed the pattern with its

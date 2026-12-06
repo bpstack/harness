@@ -5,7 +5,6 @@ import {
   foundations,
   verifyCandidates,
   readCi,
-  shortFormHits,
 } from '../../lib/foundations.mjs';
 
 const nothing = () => false;
@@ -258,9 +257,9 @@ test('an `.nvmrc` that names no number is not compared', () => {
 // is not a measurement, and it sat next to the misses lending them credibility.
 test('the count is what ran, and what cannot run is not a pass', () => {
   const bare = foundations({ pkg: null, ci: null, exists: nothing });
-  assert.equal(bare.checked + bare.skipped, 11);
+  assert.equal(bare.checked + bare.skipped, 10);
   assert.ok(bare.skipped > 0, 'a repo with no manifest skips checks');
-  assert.equal(bare.checked, 3);
+  assert.equal(bare.checked, 2);
 
   const whole = foundations({
     pkg: withDeps,
@@ -270,130 +269,5 @@ test('the count is what ran, and what cannot run is not a pass', () => {
       n === 'pnpm-workspace.yaml' ? 'minimumReleaseAge: 10080\n' : '24\n',
   });
   assert.equal(whole.skipped, 0);
-  assert.equal(whole.checked, 11);
-});
-
-// 🔴 Windows: without `run`, pnpm falls through to the shell when no script of
-// that name exists, and `verify` is a builtin of cmd — exit 0. The one command
-// that defines "done" then passes by not existing.
-test('`pnpm <script>` without `run` is found, with the line it sits on', () => {
-  const hits = shortFormHits([
-    { path: '.github/workflows/ci.yml', text: '      - run: pnpm verify\n' },
-  ]);
-  assert.equal(hits.length, 1);
-  assert.equal(hits[0].path, '.github/workflows/ci.yml');
-  assert.match(hits[0].line, /pnpm verify/);
-});
-
-// ⚠️ `pnpm test` and `pnpm audit` are commands of pnpm's own, not scripts, and
-// `traps.md` says so in as many words. Flagging them would teach the reader to
-// ignore the ones that matter.
-test("pnpm's own commands are not reported as the short form", () => {
-  const clean = [
-    'pnpm test',
-    'pnpm audit --audit-level=high',
-    'pnpm install --frozen-lockfile',
-    'pnpm run verify',
-    'pnpm --filter web run build',
-    'pnpm add -D prettier',
-  ].map((text, i) => ({ path: `f${i}.md`, text }));
-  assert.deepEqual(shortFormHits(clean), []);
-});
-
-test('the short-form check reaches the report, not just the library', () => {
-  const { missing } = foundations({
-    pkg: full,
-    ci: 'invokes-verify',
-    exists: has('.gitattributes', '.nvmrc'),
-    read: () => '24\n',
-    sources: [{ path: 'README.md', text: 'run `pnpm verify` before pushing' }],
-  });
-  assert.equal(missing.length, 1, missing.join(' | '));
-  assert.match(missing[0], /short form `pnpm <script>`/);
-});
-
-// 🔴 Measured in a real repo on 2026-09-17: the first version of this check
-// reported «Los ajustes de pnpm siguen en `.npmrc`» as an invocation, because
-// the word after `pnpm` was `siguen`. Four of its sixteen findings were
-// sentences — and a check whose findings are mostly prose gets ignored whole.
-test('prose that merely mentions pnpm is not an invocation', () => {
-  const prose = [
-    'Los ajustes de pnpm siguen en `.npmrc`',
-    'La regla 16 manda los ajustes de pnpm a `pnpm-workspace.yaml`',
-    'we moved from npm to pnpm last year',
-  ].map((text, i) => ({ path: `d${i}.md`, text }));
-  assert.deepEqual(shortFormHits(prose), []);
-});
-
-// The flip side: inside a fence, in a backticked span, or as the value of a
-// `run:` key, it is something a reader can copy and run.
-test('code is scanned wherever a reader could copy it', () => {
-  const fenced = {
-    path: 'README.md',
-    text: '```bash\npnpm typecheck\n```\n',
-  };
-  const inline = { path: 'docs/x.md', text: 'run `pnpm lint` before pushing' };
-  const yaml = { path: 'ci.yml', text: '      - run: pnpm format:check\n' };
-  for (const source of [fenced, inline, yaml])
-    assert.equal(shortFormHits([source]).length, 1, source.path);
-});
-
-// The fence markers themselves are not code, and what follows a closing fence
-// is prose again.
-test('a closed fence stops being code', () => {
-  const hits = shortFormHits([
-    { path: 'a.md', text: '```\npnpm lint\n```\nluego pnpm hace lo suyo\n' },
-  ]);
-  assert.equal(hits.length, 1);
-  assert.match(hits[0].line, /pnpm lint/);
-});
-
-// 📐 Measured on 2026-09-17 in a folder whose `package.json` had no scripts:
-// `pnpm verify` exited **0** — the check passing by not existing — while
-// `lint`, `typecheck`, `build`, `dev` and `start` all exited 1. So the risk is
-// the name, not the short form, and the report says which one it found.
-test('a name that collides with a shell builtin is the loud one', () => {
-  const { missing } = foundations({
-    pkg: full,
-    ci: 'invokes-verify',
-    exists: has('.gitattributes', '.nvmrc'),
-    read: () => '24\n',
-    sources: [{ path: 'ci.yml', text: '      - run: pnpm verify\n' }],
-  });
-  assert.equal(missing.length, 1, missing.join(' | '));
-  assert.match(missing[0], /collides with a shell builtin/);
-  assert.match(missing[0], /exits 0 when the script is missing/);
-});
-
-// 🔴 The other tier is one line, on purpose. A real repo produced 14 findings
-// of which none could fail, and a warning that always fires teaches the reader
-// to skip the one that matters.
-test('names that cannot fail are counted, not listed', () => {
-  const { missing } = foundations({
-    pkg: full,
-    ci: 'invokes-verify',
-    exists: has('.gitattributes', '.nvmrc'),
-    read: () => '24\n',
-    sources: [
-      { path: 'a.md', text: '```\npnpm lint\npnpm typecheck\npnpm build\n```' },
-    ],
-  });
-  assert.equal(missing.length, 1);
-  assert.match(missing[0], /3 line\(s\)/);
-  assert.match(missing[0], /None of them can fail today/);
-  // Counted, not listed: no file gets named.
-  assert.doesNotMatch(missing[0], /a\.md/);
-});
-
-test('both tiers at once name the dangerous one and count the rest', () => {
-  const { missing } = foundations({
-    pkg: full,
-    ci: 'invokes-verify',
-    exists: has('.gitattributes', '.nvmrc'),
-    read: () => '24\n',
-    sources: [{ path: 'a.md', text: '```\npnpm lint\npnpm verify\n```' }],
-  });
-  assert.match(missing[0], /pnpm verify/);
-  assert.match(missing[0], /Plus 1 more line\(s\)/);
-  assert.doesNotMatch(missing[0], /pnpm lint/);
+  assert.equal(whole.checked, 10);
 });

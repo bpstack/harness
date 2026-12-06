@@ -8,7 +8,6 @@ tools: read, grep, glob, bash
 bash-allow:
   - pnpm test *
   - pnpm run test*
-  - pnpm verify*
   - pnpm run verify*
   - cargo test *
   - go test *

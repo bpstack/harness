@@ -325,6 +325,9 @@
 ## ADR-018 — `init-project` reports and offers the foundations a project is missing
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-pending:pnpm-short-form — the `pnpm <script>` without
+  `run` check, added to these foundations later, left them; ADR-012 and
+  `reference/traps.md` keep the warning.
 - **Date:** 2026-09-07
 - **Decision:** When harnessing a project, `init-project` checks whether the
   repo has the basics layer 1 demands and reports what is missing. The checks
