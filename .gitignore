@@ -4,8 +4,6 @@ node_modules/
 # public repo, and the list is exactly what must not be published.
 .private-names
 
-info.md
-linkedin.md
 _archive
 .local
 
