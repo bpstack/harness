@@ -27,10 +27,14 @@ citation uses that name and is updated when the number is given:
   builtin; on the Linux runner it does not happen. The trap is already written
   where it is read, in `reference/traps.md`. Against that, it was nearly half
   the file — `git diff --stat` on its removal: 353 lines out across code and
-  tests — and it was noisy: an `init-project` run on a real project on
-  2026-12-06 produced one warning several hundred characters long quoting
-  sentences of its `docs/DECISIONS.md`, because any span between backticks
-  counted as code.
+  tests — and it was noisy, because any span between backticks counted as code.
+  Measured 2026-12-06 by running it, as it stood on `main`, over the 23
+  harnessed projects on the main PC: it warned in 15, with 164 lines, and each
+  warning ran from 284 to 1,596 characters — the longest quoting two whole
+  paragraphs of a project's `docs/DECISIONS.md`. Its loud tier, the names that
+  can go green on Windows, held 22 of those lines: 18 sentences or comments, 3
+  commands in fenced blocks, and 1 workflow step, on `ubuntu-latest`, where the
+  short form does not bite.
 - **Rejected:** keeping it only for workflows and the `scripts` of
   `package.json`, without reading prose (about 40 lines) — smaller, but still
   code watching a case that `traps.md` and ADR-012 already cover.
