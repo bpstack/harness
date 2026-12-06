@@ -22,11 +22,12 @@ the merge into `main`**, in a commit of their own.
 
 ## ⚠️ Start here
 
-1. **Phase 2 of the roadmap — `uninstall` → `--remove`.** Its dependencies were
-   re-measured after step 1 and match the plan («Paso 2»), with one correction:
-   the uninstall test files hold **17** tests, not 16.
-2. Propose the change file by file, **and stop for the owner's go-ahead** before
-   editing.
+1. **Phase 3 of the roadmap — old marks, `layer2`, `marks-guard`.** Re-measure
+   first (a delegable task), then propose file by file and **stop for the
+   owner's go-ahead** before editing.
+2. **The plan undercounts `layer2`:** it says only an old clone carries it, but
+   this repo's own `AGENTS.md` does too. Found by the `--remove` guard on
+   2026-12-06. It goes in phase 3, by hand.
 
 ## How work is split: delegating to opencode
 

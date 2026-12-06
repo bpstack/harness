@@ -36,21 +36,22 @@ Markdown formatting in the tools (§ 7.1, ❓ 1–4). Neither touches this repo.
 
 Guard and its test deleted, `verify` without it. ADR-040 (proposed).
 
-## Phase 2 — `uninstall` → `--remove` ← **current**
+## Phase 2 — `uninstall` → `--remove` ✅ closed
 
-- [x] Re-measure the dependencies of `bin/uninstall.mjs` and `lib/uninstall.mjs`
-      — _matches the plan; 17 tests, not 16_
-- [ ] Owner's go-ahead on the proposal
-- [ ] `sync:global --dest D --remove [--apply]`, with its tests ported
-- [ ] `propagate <repos> --remove [--apply]`, with its tests ported
-- [ ] Drop `uninstall`: script, files, the `MOULD_HOMES` tests
-- [ ] README, `AGENTS.md` commands, `commands/propagate.md` name `--remove`
-- [ ] ADR revising ADR-019
-- [ ] Break it on purpose: hand-edit text outside the marks in a copy, see
-      `REFUSED`
+`propagate --remove` and `sync:global --remove` replace `uninstall`, which is
+gone with its tests. ADR-041 (proposed).
 
-## Phase 3 — old marks, `layer2`, `marks-guard`
+## Phase 3 — old marks, `layer2`, `marks-guard` ← **current**
 
-Not started. `LEGACY`, `RETIRED` and the Spanish reader leave `lib/marks.mjs`;
-`marks-guard` is deleted. Dry `propagate` over every project, before and after,
-must agree.
+- [ ] Re-measure (plan «Paso 4»): Spanish marks, `layer2` and retired families
+      in every project — _delegable_
+- [ ] 🔴 **This repo's own `AGENTS.md` carries a `layer2` block** («No stack
+      module»), which the plan did not count. It is taken out by hand: nothing
+      propagates into the harness itself
+- [ ] Propose file by file; owner's go-ahead
+- [ ] `lib/marks.mjs` without `LEGACY`, `RETIRED`, `inicio|fin`, `language`
+- [ ] `propagate`, `init-project` without the `layer2` pass and `migrates`
+- [ ] `marks-guard` deleted, with its script and its link in `verify`
+- [ ] The two command notes (§ 8.1, § 8.2) and the README line
+- [ ] ADR revising ADR-014 and item 3 of ADR-031
+- [ ] Dry `propagate` over every project, before and after: same result
