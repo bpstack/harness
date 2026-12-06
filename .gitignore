@@ -14,3 +14,7 @@ docs/security-audit-PLAN.md
 
 # Local reduction plan, not published.
 docs/reduction-PLAN.md
+
+# Generated skills and personal files (layer 1, rule 16).
+.claude/
+.agents/
