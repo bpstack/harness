@@ -21,7 +21,7 @@ git-ignored `docs/reduction-PLAN.md` (section in brackets).
 | 6     | `/init-project`, `/propagate` and the `security` agent (§ 8, § 9.1) — ✅ closed | 3          |
 | 7     | `layer1.md`: § 9.3 indentation, the Node-only line, rule 16 — ✅ closed         | 1–6        |
 | 8     | Layer 1 refreshed in every project (Paso 3, the sweep) — ✅ closed              | 7          |
-| 9     | README rewritten (§ 9.7), then these two files deleted                          | 1–8        |
+| 9     | README corrected (§ 9.7) — ✅ closed; these two files go at the merge           | 1–8        |
 
 **Why this order.** 3 after 2: `lib/uninstall.mjs`, which 2 deletes, uses the
 mark families 3 trims. 4 after 2: both edit `sync-global`. 7 and 8 last among
@@ -100,3 +100,11 @@ came out byte-identical to its rehearsal copy, every hunk inside the layer 1
 block — +11 −10 in 17, +16 −12 in the one with a refresh pending. One commit per
 git repo, `AGENTS.md` only; none pushed. A dry `propagate` afterwards: 18
 already current.
+
+## Phase 9 — the README ✅ closed
+
+`d4b8883`. No rewrite was needed: the passages § 9.7 named had gone in phases 2
+and 3. Checked claim by claim against the code, three fixes: a `README` mould
+that does not exist, «pnpm, never npm» limited to Node repos, and the
+`/init-project` guides named under `reference/`. Deleting these two files moved
+to the merge preparation: `SESSION.md` still holds what waits on the owner.

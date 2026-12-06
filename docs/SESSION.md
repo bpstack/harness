@@ -16,9 +16,9 @@ the merge into `main`**, in a commit of their own.
 
 | What                     | Where                                                                       |
 | ------------------------ | --------------------------------------------------------------------------- |
-| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 8 closed     |
+| Reduction of the harness | branch `refactor/reduce-harness`, phases in `ROADMAP.md`; 1 to 9 closed     |
 | Commits                  | none pushed, no upstream; count them with `git rev-list --count main..HEAD` |
-| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, needed for phase 9                  |
+| Detailed plan            | `docs/reduction-PLAN.md` — git-ignored, holds ❓ 5–6                        |
 | Phase 8's leftovers      | `.local/phase8-sweep.md` — git-ignored, names the projects                  |
 | Pending checks           | ❓ 5–6 at the top of the plan, and phase 4's, in «Blocked» below            |
 
@@ -27,9 +27,10 @@ list loaded.
 
 ## ⚠️ Start here
 
-### Phase 9, the README
+### The merge preparation
 
-Plan § 9.7, then the merge preparation under «Waiting on the owner».
+Every phase is closed. What is left is under «Waiting on the owner»: the ADRs,
+the push with its PR, and the merge preparation itself.
 
 🔴 **Nothing is installed on any machine until the reduction ends.** Until then
 `sync-global` runs only with `--dest` in a scratch folder, and `propagate` and
@@ -39,12 +40,14 @@ today is behind but harmless: two report notes the code no longer prints, and a
 install. Besides, `sync-global` reads the working tree, so a deploy while a
 session has files half edited would ship them half edited.
 
-## What phase 8 did
+## What phases 8 and 9 did
 
-Detail in `ROADMAP.md`. Layer 1 refreshed in the 17 git repos and the MEGA one;
-one local commit per git repo, `AGENTS.md` only, **none pushed** — each is one
-ahead of its upstream, and two have none. The auto mode refused the `--apply`
-against real repos: the owner ran it with `!`.
+Phase 9: the README corrected in `d4b8883`, no rewrite needed.
+
+Phase 8, detail in `ROADMAP.md`: Layer 1 refreshed in the 17 git repos and the
+MEGA one; one local commit per git repo, `AGENTS.md` only, **none pushed** —
+each is one ahead of its upstream, and two have none. The auto mode refused the
+`--apply` against real repos: the owner ran it with `!`.
 
 **Cleaned at the close, by the owner's word:** the rehearsal clones, phase 2's
 Qwen reports, the worktree `../harness-foundations` and the merged branches
