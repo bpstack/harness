@@ -3,7 +3,6 @@ name: reviewer
 description:
   Pragmatic code reviewer. Bugs, quality, and improvements. Read-only.
 kind: agent
-temperature: 0.2
 tools: read, grep, glob, bash
 bash-allow:
   - git status *

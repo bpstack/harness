@@ -58,3 +58,19 @@ citation uses that name and is updated when the number is given:
   `rules` family was retired (2026-09-17).
 - **Rejected:** keeping a separate command as a thin wrapper over the two — a
   third entry point to document for no behaviour of its own.
+
+## ADR-pending:no-temperature — The agents no longer carry `temperature`
+
+- **Status:** 🔶 proposed (2026-12-06)
+- **Decision:** The `temperature` field is deleted from the four agents, and
+  `lib/dialects.mjs` no longer writes it under `request.body` for opencode nor
+  warns that it is not applied. This revises ADR-039 on that point only; the
+  allow-list, Context7 and V2-only stand.
+- **Reason:** Neither tool applies it. Claude Code's subagent frontmatter has 19
+  fields and `temperature` is not one; a field it does not recognise is ignored
+  without an error (<https://code.claude.com/docs/en/sub-agents>, read
+  2026-12-06). opencode V2 stores `request` but does not send it: read in its
+  source at 2.2.5 and 2.2.7, and again at the `v2.4.5` tag on 2026-12-06, where
+  `config/plugin/agent.ts` stores it and `session/model-request.ts` reads only
+  `agent.system`. The field tuned nothing, and its warning took 4 of the 9 lines
+  of «What does not travel» on every install.

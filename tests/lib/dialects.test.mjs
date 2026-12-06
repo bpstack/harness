@@ -19,7 +19,6 @@ const SOURCE = [
   'name: reviewer',
   'description: Reads code, never writes.',
   'kind: agent',
-  'temperature: 0.2',
   'tools: read, grep, bash',
   'bash-allow:',
   '  - git status *',
@@ -32,7 +31,6 @@ const SOURCE = [
 test('the frontmatter and the body are separated', () => {
   const { front, body } = parseSource(SOURCE);
   assert.equal(front.name, 'reviewer');
-  assert.equal(front.temperature, '0.2');
   assert.deepEqual(front['bash-allow'], ['git status *', 'git diff *']);
   assert.equal(body, 'You are a reviewer.');
 });
@@ -214,27 +212,6 @@ test('opencode agents are written in the V2 format', () => {
   assert.doesNotMatch(head, /\n(permission|temperature|name):/);
 });
 
-// ⚠️ Written where V2 keeps it; announced, because V2 does not send `request`
-// to the model yet. A value that changes nothing must not look as if it did.
-test('the temperature opencode V2 does not apply is warned about', () => {
-  const { front, body } = parseSource(SOURCE);
-  const { content, warnings } = forOpencode(front, body);
-  assert.match(content, /\nrequest: \{"body":\{"temperature":0\.2\}\}\n/);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /^reviewer: `temperature: 0\.2` is not applied/);
-  assert.match(warnings[0], /opencode V2/);
-});
-
-test('a temperature that is not a number is refused', () => {
-  const front = {
-    name: 'a',
-    description: 'd',
-    kind: 'agent',
-    temperature: 'x',
-  };
-  assert.throws(() => forOpencode(front, 'b'), /temperature "x"/);
-});
-
 test('an MCP server reaches both dialects, and a bad name is refused', () => {
   const front = {
     name: 'a',
@@ -249,13 +226,6 @@ test('an MCP server reaches both dialects, and a bad name is refused', () => {
   front.mcp = ['context7__*'];
   assert.throws(() => forClaude(front, 'b'), /mcp server/);
   assert.throws(() => forOpencode(front, 'b'), /mcp server/);
-});
-
-test('without a temperature, opencode has nothing to warn about', () => {
-  const front = { name: 'a', description: 'd', kind: 'agent', tools: 'read' };
-  assert.deepEqual(forOpencode(front, 'b').warnings, []);
-  const command = { ...front, kind: 'command', temperature: '0.2' };
-  assert.deepEqual(forOpencode(command, 'b').warnings, []);
 });
 
 // 🔴 The bug this encodes: omitting the block when there is no bash left bash

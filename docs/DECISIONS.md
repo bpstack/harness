@@ -833,6 +833,8 @@
 ## ADR-039 — In opencode the subagents are an allow-list, Context7 included, and only V2 is written
 
 - **Status:** ✅ accepted (2026-11-11)
+- **Revised by:** ADR-pending:no-temperature — the agents no longer carry
+  `temperature`, so nothing goes under `request.body`. The rest stands.
 - **Decision:** The four subagents are written in opencode's native V2 format:
   `permissions` opens with a deny-all and then allows only what the source lists
   — `read`, `grep`, `glob`, the `bash-allow` commands, and the MCP servers named

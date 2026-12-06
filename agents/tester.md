@@ -3,7 +3,6 @@ name: tester
 description:
   Runs tests, parses failures, and proposes fixes. Never modifies files.
 kind: agent
-temperature: 0.2
 tools: read, grep, glob, bash
 bash-allow:
   - pnpm test *

@@ -4,7 +4,6 @@ description:
   Security review focused on OWASP, secrets, auth, and injection risks.
   Read-only.
 kind: agent
-temperature: 0.1
 tools: read, grep, glob, bash
 bash-allow:
   - git status *
