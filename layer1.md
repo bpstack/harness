@@ -116,14 +116,9 @@ exception.
 
 ## Knowledge that is not in this file
 
-16. **Skills are per project.** `npx autoskills` installs them into
-    `<repo>/.claude/skills/`, which is **git-ignored and rebuilt** like
-    `node_modules`; **`skills-lock.json` is committed** — it carries each
-    skill's source and hash, and it is what makes three machines rebuild the
-    same set. **The developer runs `autoskills`, not the agent** — `npx`
-    downloads a package, and installing is not the agent's call.
-
-    _Global skills in `~/.claude/skills/` are the machine's, not the project's._
+16. **Skills come from `npx autoskills`, run by the developer** in the project —
+    when the harness is set up, and on each machine. Not by the agent: `npx`
+    downloads a package, and `autoskills` needs Node ≥ 22.6.
 
 17. **Official docs and MCPs are consulted and never silenced**, at the
     **installed** version — from the lockfile, not the `^` range. **Context7 is
