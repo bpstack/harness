@@ -87,7 +87,20 @@ accepted; delete `refactor/subagents-when-to-delegate`.
   ASVS. Not part of this branch.
 - **Trimming `security`'s prompt**, parked: the 2026-12-13 prompt audit flagged
   it (severity filters, a triple repetition) but it is a safety check, so it is
-  only flagged, never rewritten without the owner.
+  only flagged, never rewritten without the owner. The severity filter is the
+  part with a source: `agents/security.md:20` asks for "real, exploitable risks
+  — not theoretical ones", and Anthropic's model-migration guide (bundled with
+  Claude Code's `claude-api` skill) says "only report high-severity" and "be
+  conservative" filters lower measured recall since Opus 4.7 — report every
+  finding with its confidence and filter downstream. The same guide's
+  prompt-audit keep-list says "Safety checks stay": the owner decides.
+- **The six commands run as subagents in opencode**, parked: every file in
+  `commands/` carries `subtask: true`, which `lib/dialects.mjs` emits only for
+  opencode (`subagent: true`); in Claude Code they run in the main session. The
+  model-migration guide's Opus 5 section and Claude Code's `sub-agents` and
+  `best-practices` pages say a subagent re-gathers context the session already
+  had and costs tokens and time. Not measured, and opencode runs other models:
+  measure before changing it.
 
 ## Watch out for this
 
