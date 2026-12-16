@@ -24,7 +24,8 @@ ADR-051 🔶 (`e8b04f7`); rule 18 out of `layer1.md` and this repo's block
 (`0cbee54`); the three agents deleted and the two tests that read `reviewer`
 pointed at `security` (`bb8da29`); README (`3eaaef9`).
 
-**Tested on 2026-12-16, in temporary folders only:**
+**Tested on 2026-12-16, in temporary folders only** — the literal output and the
+script that repeats it are in the owner's private plan:
 
 - `sync:global --opencode`: `main` applied, then this branch in a dry run —
   exactly the three agents in both dialects under "to DELETE", nothing to write;
