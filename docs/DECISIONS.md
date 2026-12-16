@@ -1100,7 +1100,7 @@
 
 ## ADR-051 — `architect`, `reviewer` and `tester` leave; checking stays in the session
 
-- **Status:** 🔶 proposed (2026-12-16)
+- **Status:** ✅ accepted (2026-12-16)
 - **Decision:** The agents `architect`, `reviewer` and `tester` are removed from
   `agents/`, and layer 1 rule 18 ("When work is reviewed, this is the shape"),
   which named them, goes with them; it was the last rule, so nothing renumbers.
