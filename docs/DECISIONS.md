@@ -1098,6 +1098,45 @@
   documentation points the other way, so the line is exactly what an agent would
   get wrong without it.
 
+## ADR-051 — `architect`, `reviewer` and `tester` leave; checking stays in the session
+
+- **Status:** 🔶 proposed (2026-12-16)
+- **Decision:** The agents `architect`, `reviewer` and `tester` are removed from
+  `agents/`, and layer 1 rule 18 ("When work is reviewed, this is the shape"),
+  which named them, goes with them; it was the last rule, so nothing renumbers.
+  `security` stays, unchanged. ADR-004 stands for what remains: the one agent
+  left is still global. The README's agents list and its review shape shrink to
+  `security`. ADR-050 is skipped here: it is reserved for work on another
+  branch.
+- **Reason:** Measured on 2026-12-13 with Claude Code 2.1.346 and
+  `claude-opus-5-5` at `high` effort, on a clone of `7eb33de` with planted bugs:
+  the same task in a normal session, once asking it to delegate and once with
+  the agent tool blocked, three runs each. Every run in both arms found every
+  planted bug (three for `reviewer`, one for `tester`). Median list cost:
+  `reviewer` 0.300 vs 0.123 USD, `tester` 0.234 vs 0.106; median time 72 vs 29 s
+  and 48 vs 21 s; the ranges do not overlap. The arm without the agent did not
+  have the agent's prompt either, and still found everything: what was paid for
+  was the handoff and the prompt text, not a finding. In one run the session
+  re-checked the subagent's report and caught a quote the subagent had invented:
+  delegating did not replace the check, it doubled it. `architect` was not
+  measured; it leaves on judgment — the same handoff, carrying design advice
+  that is not specific to any project. `security` stays because it carries a
+  procedure the session does not know on its own: read the level from
+  `## Security` in the project's `AGENTS.md`, and at L2 or L3 open
+  `reference/security/` (OWASP ASVS 5.0.0) and cite requirement ids. Without it
+  the ASVS sheets would ship and nobody would open them.
+- **Not measured:** `architect`; a change too large for the session to review
+  whole; opencode with other models; `security` itself.
+- **Lost:** `architect`'s design checklist (boundaries, data flow, coupling,
+  failure modes, reversibility, operational fit); `tester`'s instruction to say
+  whether a red comes from the environment or from the code; three review roles
+  that could not write files, in Claude Code and in opencode; and the "Review"
+  section of every project's `AGENTS.md`.
+- **Rejected:** keeping the agents and saying in each `description` when handing
+  work to them pays — an earlier attempt, never merged — because the data gave
+  no case where an agent found more than the session; removing `security` with
+  them — it is the only prompt that opens the ASVS sheets while working.
+
 <!-- Guidance, copied from the harness's DECISIONS template when this file
      was created. **Nothing rewrites it**: it is not a managed block, so
      edit it freely, or delete it once the habit is yours.
