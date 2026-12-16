@@ -73,12 +73,27 @@ Session started from a terminal already on Node 24 (rule 9). Then, in order:
    `sync:global --dest <tmp> --opencode --apply` from `main`, then from this
    branch without `--apply`: the dry run must list the three agents under "to
    DELETE", in both dialects.
-9. **Atomic commits, no push.** Then ask the owner for the push and the PR.
+9. **`init` and `propagate`, on throwaway repos only** — never a real project.
+   - `init --apply` from this branch into an empty `git init` folder: the block
+     ends at rule 17 and names none of the three agents.
+   - `propagate` on a `git clone` of `vibes-hoteles` (a clone carries tracked
+     files only, so no `.env`). Picked because on 2026-12-16 a `propagate` dry
+     run found all 17 harnessed projects current — so the only diff should be
+     rule 18 — and this one has `package.json`, `## Security`, the latest
+     commits, and its own prose outside the marks names `architect`. Dry run
+     from this branch: the diff is rule 18 alone. Then `--apply` on the clone:
+     `git diff` touches only lines inside the marks, and the `architect` mention
+     is still there — `propagate` checks rule numbers cited outside the marks,
+     not agent names. No project cites rule 18 outside the marks (checked the
+     same day).
+10. **Atomic commits, no push.** Then ask the owner for the push and the PR.
 
 **After the merge, each with its own go-ahead:** `sync:global --apply` on the
 three machines (it deletes the three deployed agents it installed); `propagate`
-to the harnessed projects (drops rule 18 from their `AGENTS.md`); ADR-051 to ✅
-accepted; delete `refactor/subagents-when-to-delegate`.
+to the harnessed projects (drops rule 18 from their `AGENTS.md`); in
+`vibes-hoteles`, the owner's delegation section still says "subagente
+`architect`" — the owner rewrites it; ADR-051 to ✅ accepted; delete
+`refactor/subagents-when-to-delegate`.
 
 ## Waiting on a decision
 
