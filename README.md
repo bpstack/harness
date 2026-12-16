@@ -170,10 +170,10 @@ nothing is written without `--apply`, and the dry run prints what disappears.
 
 ## Commands and agents
 
-- **[`agents/`](./agents/)** — reusable subagent prompts (`architect`,
-  `reviewer`, `security`, `tester`). They are written in a neutral format and
-  deployed by `sync-global` to the folder each tool reads. They carry the
-  harness mark so `sync:global --remove` can identify them.
+- **[`agents/`](./agents/)** — reusable subagent prompts; today one, `security`.
+  They are written in a neutral format and deployed by `sync-global` to the
+  folder each tool reads. They carry the harness mark so `sync:global --remove`
+  can identify them.
 - **[`commands/`](./commands/)** — reusable agent commands (`init-project`,
   `propagate`, `before-commit`, `commit-all`, `find-dead-code`, `write-docs`).
   Like the agents, they are neutral source files that `sync-global` deploys to
@@ -184,21 +184,6 @@ The same content, two target formats. [`lib/dialects.mjs`](./lib/dialects.mjs)
 is the single place that knows how Claude Code and opencode declare permissions,
 tools, and bash allow-lists.
 
-## The review shape
-
-The harness ships four subagents, and this is how they are meant to be used:
-
-- **`architect`** — before building. Read-only advisor on design and
-  architecture.
-- **`reviewer`** — over what was built. Read-only code review.
-- **`security`** — over what was built. Read-only security review; at **L1** it
-  works from its prompt, at **L2/L3** it cites versioned OWASP ASVS requirements
-  from `reference/security/`.
-- **`tester`** — to verify what was built. Runs tests, parses failures, proposes
-  fixes.
-
-Run them whenever you want, together or on their own.
-
 ## Who limits whose shell
 
 The two tools do not restrict the same things, and the harness does not make
@@ -206,7 +191,7 @@ them match:
 
 |                                 | Claude Code                  | opencode                |
 | ------------------------------- | ---------------------------- | ----------------------- |
-| **The four subagents**          | `Bash` **unrestricted**      | restricted to a list    |
+| **The `security` subagent**     | `Bash` **unrestricted**      | restricted to a list    |
 | **`init-project`, `propagate`** | list pre-approved, rest asks | `Bash` **unrestricted** |
 
 - **Subagents in Claude Code**: `tools` is all or nothing, so a bash allow-list
@@ -217,10 +202,10 @@ them match:
   falls to the permission settings — usually a prompt.
 - **Commands in opencode**: a command takes the permissions of the agent it
   names (`agent: build`); it declares none of its own.
-- **Beyond the shell, the two match**: the four subagents get only what their
-  source lists — read, search, their commands and Context7 — and nothing else:
-  no web, no other MCP server, no image generation. In opencode that takes
-  **V2**: on V1 the subagents run unrestricted.
+- **Beyond the shell, the two match**: the subagent gets only what its source
+  lists — read, search, its commands and Context7 — and nothing else: no web, no
+  other MCP server, no image generation. In opencode that takes **V2**: on V1
+  the subagent runs unrestricted.
 
 Anything that changes `lib/dialects.mjs` or the frontmatter of `agents/` and
 `commands/` can move this table — check it again.

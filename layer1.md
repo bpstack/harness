@@ -127,9 +127,3 @@ exception.
     the one every project uses**: `resolve-library-id`, then `query-docs` at
     that version. If the MCP does not answer, say so instead of pretending it
     was consulted.
-
-## Review
-
-18. **When work is reviewed, this is the shape.** `architect` before building;
-    `reviewer` and `security` over what was built, **read-only**; `tester` to
-    verify. Run them whenever you want, together or on their own.
