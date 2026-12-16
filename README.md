@@ -219,14 +219,15 @@ until someone follows it.
 
 ### Claude Code
 
-| Topic                      | URL                                                        |
-| -------------------------- | ---------------------------------------------------------- |
-| Index (llms.txt)           | <https://code.claude.com/docs/llms.txt>                    |
-| Skills                     | <https://code.claude.com/docs/en/skills>                   |
-| Sub-agents                 | <https://code.claude.com/docs/en/sub-agents>               |
-| Slash commands (Agent SDK) | <https://code.claude.com/docs/en/agent-sdk/slash-commands> |
-| Agent teams                | <https://code.claude.com/docs/en/agent-teams>              |
-| Prompt caching             | <https://code.claude.com/docs/en/prompt-caching>           |
+| Topic                                       | URL                                                                                                |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Index (llms.txt)                            | <https://code.claude.com/docs/llms.txt>                                                            |
+| Skills                                      | <https://code.claude.com/docs/en/skills>                                                           |
+| Sub-agents                                  | <https://code.claude.com/docs/en/sub-agents>                                                       |
+| Slash commands (Agent SDK)                  | <https://code.claude.com/docs/en/agent-sdk/slash-commands>                                         |
+| Agent teams                                 | <https://code.claude.com/docs/en/agent-teams>                                                      |
+| Prompt caching                              | <https://code.claude.com/docs/en/prompt-caching>                                                   |
+| Prompting Claude Opus 5 (subagents, review) | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5> |
 
 ### opencode (V2)
 
