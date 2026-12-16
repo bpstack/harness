@@ -347,7 +347,7 @@ test('an unmarked file with a name we would write stops the plan', () => {
 });
 
 test('🔴 --apply with a collision writes nothing and fails', () => {
-  const dest = destWith({ '.claude/agents/reviewer.md': 'my own reviewer' });
+  const dest = destWith({ '.claude/agents/security.md': 'my own security' });
   const script = join(REPO, 'bin', 'sync-global.mjs');
   try {
     execFileSync(process.execPath, [script, '--dest', dest, '--apply'], {
@@ -360,8 +360,8 @@ test('🔴 --apply with a collision writes nothing and fails', () => {
   }
   assert.equal(countFiles(dest), 1, 'something was written');
   assert.equal(
-    readFileSync(join(dest, '.claude/agents/reviewer.md'), 'utf8'),
-    'my own reviewer',
+    readFileSync(join(dest, '.claude/agents/security.md'), 'utf8'),
+    'my own security',
   );
 });
 

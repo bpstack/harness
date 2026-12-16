@@ -277,10 +277,10 @@ test('a command is not an agent — no subagent mode, no permissions', () => {
 
 // The real file, not a fixture: a dialect that works on invented input and
 // breaks on the actual source is worth nothing.
-test("this repo's own reviewer converts in both dialects", () => {
-  const raw = readFileSync(join(REPO, 'agents', 'reviewer.md'), 'utf8');
-  const { front, body } = parseSource(raw, 'reviewer.md');
-  assert.match(forClaude(front, body).content, /^---\nname: reviewer/);
+test("this repo's own security agent converts in both dialects", () => {
+  const raw = readFileSync(join(REPO, 'agents', 'security.md'), 'utf8');
+  const { front, body } = parseSource(raw, 'security.md');
+  assert.match(forClaude(front, body).content, /^---\nname: security/);
   assert.match(forOpencode(front, body).content, /mode: subagent/);
   assert.ok(body.length > 500, 'the body should be the whole prompt');
 });
