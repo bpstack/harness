@@ -1125,6 +1125,11 @@
   `## Security` in the project's `AGENTS.md`, and at L2 or L3 open
   `reference/security/` (OWASP ASVS 5.0.0) and cite requirement ids. Without it
   the ASVS sheets would ship and nobody would open them.
+- **Consistent with** (read on 2026-12-16, after the measurement): Anthropic's
+  [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5),
+  "Controlling subagent spawning" — delegation "multiplies cost and time when
+  applied to small tasks", and "do not use subagents to verify or double-check
+  your own work".
 - **Not measured:** `architect`; a change too large for the session to review
   whole; opencode with other models; `security` itself.
 - **Lost:** `architect`'s design checklist (boundaries, data flow, coupling,
