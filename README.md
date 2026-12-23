@@ -23,11 +23,13 @@ repo's first `AGENTS.md`, the file every agent reads before touching anything.
 2. **One file, two layers.** Layer 1 is the same text in every project, copied
    between marks. Layer 2 is everything else in the file — what only this
    project knows, and the harness never touches it.
-3. **It only ever rewrites layer 1.** Everything outside the marks survives byte
-   for byte, which is what makes it safe to run again on a repo someone has been
-   editing by hand.
-4. **It refuses when it should.** A repo that already has content is not
-   scaffolded over, and marks that do not pair are not guessed at.
+3. **It only ever rewrites layer 1.** `CLAUDE.md` and `docs/DECISIONS.md` are
+   created where they are missing, and never overwritten. Everything outside the
+   marks survives byte for byte, which is what makes it safe to run again on a
+   repo someone has been editing by hand.
+4. **It refuses when it should.** An existing `AGENTS.md` gets layer 1 added and
+   keeps its own text; a repo on another package manager is turned away, and
+   marks that do not pair are not guessed at.
 
 ## Why it is like this
 
@@ -103,9 +105,10 @@ uses; in opencode it keeps the session's. Why, and what was measured: ADR-038 in
 /init-project <path-to-project>
 ```
 
-Writes that repo's `AGENTS.md`, asks what only the owner can answer (security
-level, where the model gets this code wrong), and reports what is missing.
-**Re-running is safe**: a repo whose layer 1 already matches is left alone.
+Writes that repo's `AGENTS.md`, plus `CLAUDE.md` and `docs/DECISIONS.md` where
+they are missing, asks what only the owner can answer (security level, where the
+model gets this code wrong), and reports what is missing. **Re-running is
+safe**: a repo whose layer 1 already matches is left alone.
 
 Do not run `pnpm run init` yourself — `/init-project` is what calls it, after
 asking the questions the raw script cannot.
@@ -127,8 +130,8 @@ pnpm run verify
 
 `verify` is what the CI runs — the same command, not a promise that drifts. The
 CI workflow itself is a template at [`templates/ci.yml`](./templates/ci.yml): it
-installs with `--frozen-lockfile` and calls `pnpm run verify`, so what passes
-locally passes on the runner.
+installs with `--frozen-lockfile` and calls `pnpm run verify`: the same checks
+on a clean machine, which is what a green on yours cannot prove.
 
 ## Taking it out again
 
@@ -159,9 +162,10 @@ the install seal, and — only when the seal is there — the files under
 it removes nothing** and says so: there is no way to tell our files from yours,
 and guessing is not an option.
 
-📌 **Files this harness has a mould for but never generates** — the CI workflow,
-`ROADMAP`, `TODO` and the two under `docs/` — are **left alone**. They came from
-a mould once; what is written in them since is the project's.
+📌 **Files this harness has a mould for but does not generate** — the CI
+workflow, `ROADMAP`, `TODO` and `docs/SESSION.md` — are **left alone**, and so
+is the `docs/DECISIONS.md` that `/init-project` created. They came from a mould
+once; what is written in them since is the project's.
 
 ⚠️ **What it cannot know:** whether somebody edited **inside** the marks,
 against the instruction the marks themselves carry. That edit goes with the
@@ -217,32 +221,38 @@ each tool accepts, and these pages are where that is stated. They are not
 shipped to projects, and **nothing checks these URLs** — a dead one stays dead
 until someone follows it.
 
+The harness is written with these pages in hand, and audited with Claude Code's
+`/doctor prompt-audit` (last run: 2026-12-23). It is not affiliated with or
+endorsed by Anthropic.
+
 ### Claude Code
 
 | Topic                                       | URL                                                                                                |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Index (llms.txt)                            | <https://code.claude.com/docs/llms.txt>                                                            |
+| Memory (`CLAUDE.md`, `AGENTS.md`)           | <https://code.claude.com/docs/en/memory>                                                           |
+| Best practices                              | <https://code.claude.com/docs/en/best-practices>                                                   |
 | Skills                                      | <https://code.claude.com/docs/en/skills>                                                           |
 | Sub-agents                                  | <https://code.claude.com/docs/en/sub-agents>                                                       |
-| Slash commands (Agent SDK)                  | <https://code.claude.com/docs/en/agent-sdk/slash-commands>                                         |
+| Skills and commands (Agent SDK)             | <https://code.claude.com/docs/en/agent-sdk/skills>                                                 |
 | Agent teams                                 | <https://code.claude.com/docs/en/agent-teams>                                                      |
 | Prompt caching                              | <https://code.claude.com/docs/en/prompt-caching>                                                   |
 | Prompting Claude Opus 5 (subagents, review) | <https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5> |
 
 ### opencode (V2)
 
-| Topic                      | URL                                         |
-| -------------------------- | ------------------------------------------- |
-| Index                      | <https://opencode.ai/v2/docs/>              |
-| Agents                     | <https://opencode.ai/v2/docs/agents/>       |
-| Skills                     | <https://opencode.ai/v2/docs/skills/>       |
-| Commands                   | <https://opencode.ai/v2/docs/commands/>     |
-| Instructions (`AGENTS.md`) | <https://opencode.ai/v2/docs/instructions/> |
-| Permissions                | <https://opencode.ai/v2/docs/permissions/>  |
-| MCP (Context7)             | <https://opencode.ai/v2/docs/mcp-servers/>  |
-| Plugins                    | <https://opencode.ai/v2/docs/plugins/>      |
-| General config             | <https://opencode.ai/v2/docs/config/>       |
-| Tools                      | <https://opencode.ai/v2/docs/tools/>        |
+| Topic                      | URL                                      |
+| -------------------------- | ---------------------------------------- |
+| Index                      | <https://opencode.ai/docs/>              |
+| Agents                     | <https://opencode.ai/docs/agents/>       |
+| Skills                     | <https://opencode.ai/docs/skills/>       |
+| Commands                   | <https://opencode.ai/docs/commands/>     |
+| Instructions (`AGENTS.md`) | <https://opencode.ai/docs/instructions/> |
+| Permissions                | <https://opencode.ai/docs/permissions/>  |
+| MCP (Context7)             | <https://opencode.ai/docs/mcp-servers/>  |
+| Plugins                    | <https://opencode.ai/docs/plugins/>      |
+| General config             | <https://opencode.ai/docs/config/>       |
+| Tools                      | <https://opencode.ai/docs/tools/>        |
 
 ## The leak guard
 
@@ -274,12 +284,13 @@ indexes, one per chapter, generated from the official CSV. `sync-global` puts
 the sheet where the agent reads it; if it is not there, the agent says so and
 marks every finding as unversioned rather than inventing an id.
 
-Keeping the sheet current is the job of `pnpm run asvs:check` and `asvs:update`.
-Both run monthly from
-[`.github/workflows/asvs.yml`](./.github/workflows/asvs.yml), and deliberately
-not from `verify`: a check that time alone can turn red does not belong on
-someone else’s pull request. How they decide, and why a newer OWASP version is
-reported but never applied on its own, is in
+Keeping the sheet current is the job of `pnpm run asvs:age` and `asvs:check`,
+which run monthly from
+[`.github/workflows/asvs.yml`](./.github/workflows/asvs.yml); `asvs:update`
+writes the new sheet and is run by hand. They are deliberately kept out of
+`verify`: a check that time alone can turn red does not belong on someone else’s
+pull request. How they decide, and why a newer OWASP version is reported but
+never applied on its own, is in
 [`reference/security/source/README.md`](./reference/security/source/README.md).
 
 ## Installing the agent CLIs
