@@ -209,7 +209,7 @@ has two halves: **shapes** — absolute Windows paths, home paths, paths into th
 private notebook — which need no list and run everywhere; and **names**, which
 need to know what the private repositories are called.
 
-🔴 **That list cannot live here, and the reason is circular.** To catch a name
+**That list cannot live here, and the reason is circular.** To catch a name
 being published, the guard must hold the name; holding it in a public repo
 publishes exactly what it defends. So the list stays outside — in a git-ignored
 `.private-names`, or in `HARNESS_PRIVATE_NAMES` — and on a runner it is absent.

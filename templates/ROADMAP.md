@@ -5,17 +5,17 @@
 > **How it is pruned:** on closing a phase, its detail collapses to a result
 > plus a pointer.
 
-🔴 **Finished work leaves the plan.** The same rule holds in `TODO.md` and here;
+**Finished work leaves the plan.** The same rule holds in `TODO.md` and here;
 **only where it lands changes**, depending on whether the project keeps its
 reasoning anywhere. Here it **collapses to result plus pointer**: a phase leaves
 behind an order and a why that still hold, and `git log` does not tell you
 those. ⚠️ **Collapsing is not ticking `[x]` and leaving it**: the detail goes.
 
-🔴 **This is not a roadmap if the order does not matter.** If you can shuffle
-the points without breaking anything, what you need is a `TODO.md` — the mould
-is at `~/.claude/reference/templates/TODO.md` and goes to `docs/`. A roadmap
-exists because phase B **needs what A produces**, and that dependency is its
-value, not the list.
+**This is not a roadmap if the order does not matter.** If you can shuffle the
+points without breaking anything, what you need is a `TODO.md` — the mould is at
+`~/.claude/reference/templates/TODO.md` and goes to `docs/`. A roadmap exists
+because phase B **needs what A produces**, and that dependency is its value, not
+the list.
 
 ## Phases
 

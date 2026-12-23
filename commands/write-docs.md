@@ -17,9 +17,9 @@ bash-allow:
 Write documentation that follows **this project's** conventions. Scope:
 `$ARGUMENTS` (a file, a module or a topic).
 
-🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. A command is pre-approved by how it is
-written, so anything added to it may stop to ask for permission.
+**Run each command on its own** — no `|`, `&&` or `cd` in front — and a package
+script as `pnpm run <name>`. A command is pre-approved by how it is written, so
+anything added to it may stop to ask for permission.
 
 ## Step 1 — Where it goes
 
@@ -31,8 +31,8 @@ wins.** Otherwise:
 - **a rule** → `AGENTS.md`, outside the harness marks;
 - **how a module works** → next to its code.
 
-🔴 **Check that the destination exists, file by file.** If it does not, but
-another file in this repo already holds that content (`ROADMAP.md`, `TODO.md`,
+**Check that the destination exists, file by file.** If it does not, but another
+file in this repo already holds that content (`ROADMAP.md`, `TODO.md`,
 `CHANGELOG.md`), write there and say why. If neither, **ask**: a new
 documentation file changes how the project is organised.
 

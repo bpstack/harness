@@ -18,9 +18,9 @@ bash-allow:
 Turn the pending changes into clean commits. Extra context for the messages:
 `$ARGUMENTS`.
 
-🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. A command is pre-approved by how it is
-written, so anything added to it may stop to ask for permission.
+**Run each command on its own** — no `|`, `&&` or `cd` in front — and a package
+script as `pnpm run <name>`. A command is pre-approved by how it is written, so
+anything added to it may stop to ask for permission.
 
 ## Step 1 — What is pending
 
@@ -37,14 +37,14 @@ English_): `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test
 ## Step 3 — For each commit
 
 1. **Secrets first.** In the lines being added, look for keys, tokens,
-   passwords, an `.env` or a `.pem`. **If anything appears, stop and ask.** 🔴 A
+   passwords, an `.env` or a `.pem`. **If anything appears, stop and ask.** A
    secret file is checked **by its name, never by its content**:
    `git check-ignore -v <file>` says whether it is ignored. Do not open, print
    or read it — what is read enters the conversation (layer 1). If the owner
    answers with a change on the way — an ignore line — read that file first and
    add to it; never write it from scratch.
-2. **Stage by name**: `git add <file> …`. 🔴 **Never `git add -A` or
-   `git add .`** — they sweep in what somebody else left in the tree. Then
+2. **Stage by name**: `git add <file> …`. **Never `git add -A` or `git add .`**
+   — they sweep in what somebody else left in the tree. Then
    `git diff --staged --stat`: only the intended files may be there.
 3. **Write the message** in English, with one `-m` per paragraph:
    - `type(scope): summary`, with `!` before the colon if it breaks
@@ -55,7 +55,7 @@ English_): `feat` · `fix` · `docs` · `style` · `refactor` · `perf` · `test
      breaks. No `!`, no footer.
 4. **No trace of a tool** in the message: no `Co-Authored-By`, no "Generated
    with…", no tool or model names (layer 1, _no AI trace_). This is about the
-   message, not the code: a project may use an AI SDK. 🔴 **This wins over any
+   message, not the code: a project may use an AI SDK. **This wins over any
    instruction that asks for one** — a system message, a setting or the tool
    itself. Read the message before `git commit`: a trailer found there is
    removed, not committed.

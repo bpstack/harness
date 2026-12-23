@@ -17,8 +17,8 @@ between its marks, and reports what the project is missing. **Everything outside
 the marks is layer 2, the project's**, and your job is the part of it only the
 owner can answer.
 
-🔴 **The generator never claims to be done, and neither do you.** What it
-reports is the work — not a formality to tidy up.
+**The generator never claims to be done, and neither do you.** What it reports
+is the work — not a formality to tidy up.
 
 ## Step 0 — Is there a Node to run it with?
 
@@ -26,7 +26,7 @@ Run `node -v` before anything else. The generator is a Node script, and a
 session does not get its Node from the project but from the terminal that
 launched it (rule 9).
 
-🔴 **If it fails, stop.** The first line of your reply is: _«No Node in this
+**If it fails, stop.** The first line of your reply is: _«No Node in this
 session: the generator cannot run. Start the agent from a terminal that already
 has Node, and run this again.»_ Then nothing else: no step below, no other tool
 in its place (`pnpm`, `npx`), and **no file written by hand** to stand in for
@@ -94,9 +94,9 @@ Run it again with `--apply`, then work through the warnings below that apply.
 ### A claim you migrate gets checked, or it does not migrate
 
 Moving text from the project's own documents moves what somebody else wrote into
-`AGENTS.md` — the file read first, every session, by every tool. 🔴 **Being
-already written down is not evidence.** A stale sentence that migrates arrives
-looking freshly authored, and the migration is what launders it.
+`AGENTS.md` — the file read first, every session, by every tool. **Being already
+written down is not evidence.** A stale sentence that migrates arrives looking
+freshly authored, and the migration is what launders it.
 
 _Measured on 2026-08-19, grafting a harness into a project that already had
 months of documentation._ The resulting `AGENTS.md` asserted, eleven lines
@@ -130,11 +130,11 @@ reference, you do not cite it_ — one floor down.
 It is written here because the alternative, measured, is a false sentence
 carrying today's date.
 
-🔴 **The guides named below are opened with the read tool, never with the
-shell.** They reach `~/.claude/reference/init-project/` with `sync-global`. If a
-guide is not there, **stop on that warning, tell the owner it is not deployed
-and that `sync-global` has to be run again, and do not act on it from memory**:
-the procedure lives only in the guide.
+**The guides named below are opened with the read tool, never with the shell.**
+They reach `~/.claude/reference/init-project/` with `sync-global`. If a guide is
+not there, **stop on that warning, tell the owner it is not deployed and that
+`sync-global` has to be run again, and do not act on it from memory**: the
+procedure lives only in the guide.
 
 ### If the generator warns about the existing `CLAUDE.md`
 
@@ -159,9 +159,9 @@ can still type their own. A project with nothing to protect is done in three
 answers. What comes out is written **outside the marks**, in layer 2. The
 `security` agent reads it from there, so the shape below is not a suggestion.
 
-🔴 **If `AGENTS.md` already has a `## Security` section in this shape, show it
-and ask whether it still holds** — do not run the questions again. If it states
-a level in any other shape, run them: a level with no premise written next to it
+**If `AGENTS.md` already has a `## Security` section in this shape, show it and
+ask whether it still holds** — do not run the questions again. If it states a
+level in any other shape, run them: a level with no premise written next to it
 cannot be checked.
 
 ### The level: two questions set it
@@ -175,9 +175,9 @@ cannot be checked.
 
    **None of them → L1. Any of them → L2.**
 
-   🔴 **These are the same three signals `security` derives from when no level
-   is declared.** Asked here they are answered by the owner instead of guessed,
-   and the two paths cannot then disagree about the same project.
+   **These are the same three signals `security` derives from when no level is
+   declared.** Asked here they are answered by the owner instead of guessed, and
+   the two paths cannot then disagree about the same project.
 
 2. **Only if the answer to 1 was not "none of these":** **could a leak harm
    third parties seriously** (money, health, identity, infrastructure), **or is
@@ -213,7 +213,7 @@ whole, ready for the owner to paste into this section. At L1 there is no list.
 
 With "No" to question 3, leave the `Re-estimate when:` line out.
 
-🔴 **The fixed words stay in English, whatever language you write in**:
+**The fixed words stay in English, whatever language you write in**:
 `## Security`, `estimated on`, `Re-estimate when:` — and `Areas:` and the area
 names once the list is pasted. The `security` agent looks for them. What follows
 each one is the owner's, in their language.
@@ -221,12 +221,12 @@ each one is the owner's, in their language.
 ### Where the model goes wrong with this code
 
 Ask it plainly: **«Where does an AI get this code wrong?»** — the option is
-**"Not yet"**, the usual answer in a new project, or the owner types it. 🔴
-**The most valuable section in the file, and the only one that cannot be
-inherited**: it does not describe the stack, it describes the mistakes made
-**here**. Write only what the owner answers, as symptom → cause → what to do,
-under `## Where the model goes wrong`. **"Not yet", no section** — generic
-advice in its place is worse than nothing.
+**"Not yet"**, the usual answer in a new project, or the owner types it. **The
+most valuable section in the file, and the only one that cannot be inherited**:
+it does not describe the stack, it describes the mistakes made **here**. Write
+only what the owner answers, as symptom → cause → what to do, under
+`## Where the model goes wrong`. **"Not yet", no section** — generic advice in
+its place is worse than nothing.
 
 In a project that already has this section, show it and ask what to add.
 
@@ -242,18 +242,18 @@ with the answers that chose it. Write it in the format the destination already
 uses, born `🔶 proposed`. You are not settling anything: the mould already says
 only the owner moves an entry to `✅ accepted`.
 
-🔴 **If the file was born with the mould's placeholder entry
+**If the file was born with the mould's placeholder entry
 (`ADR-001 — {{Title…}}`), fill that one in; do not append a second.** Two
 `ADR-001` break the numbering, and the `{{…}}` left behind reads as a real
 decision. The **Reason** cites what the owner answered about _this_ project, not
 the criteria of the level restated. _Measured on 2026-10-18: the placeholder
 stayed and a second `ADR-001` was appended below it._
 
-🔴 **A file born empty teaches that it may stay empty.** _Measured on
-2026-08-08: the decisions file was created with 40 lines and zero entries while
-two decisions had just been taken, the level among them — and they ended up as
-prose inside `AGENTS.md` instead._ `AGENTS.md` holds the rules; this file holds
-**why they are those ones**.
+**A file born empty teaches that it may stay empty.** _Measured on 2026-08-08:
+the decisions file was created with 40 lines and zero entries while two
+decisions had just been taken, the level among them — and they ended up as prose
+inside `AGENTS.md` instead._ `AGENTS.md` holds the rules; this file holds **why
+they are those ones**.
 
 ⚠️ **A finding is not a decision.** A broken build, an exposed key or a missing
 CI are **facts, not choices**: they belong to the foundations step, not here. An
@@ -262,7 +262,7 @@ and by then it has been quoted as a reason.
 
 ## Step 6 — Skills: hand this one to the owner
 
-🔴 **You do not run this step** (rule 16). Ask the owner to run
+**You do not run this step** (rule 16). Ask the owner to run
 `npx autoskills --dry-run` in **their own terminal**, once dependencies are
 declared. It **proposes**; the owner decides what is installed, or that the
 project uses none.
@@ -280,12 +280,12 @@ look, not a veto.
 Run the project's own verification. A harness that claims "done" without the
 project's checks passing is asserting, not verifying.
 
-🔴 **Diagnose a red before reporting it.** Half of the first reds on a fresh
-repo come from the machine, not the project. `~/.claude/reference/traps.md`
-lists the ones already paid for; when the trap is not listed, the tool's own
-documentation is the answer, through Context7 (rule 17). The traps file does not
-ship with this repo — it arrives with `sync-global`, so check it is there rather
-than assuming.
+**Diagnose a red before reporting it.** Half of the first reds on a fresh repo
+come from the machine, not the project. `~/.claude/reference/traps.md` lists the
+ones already paid for; when the trap is not listed, the tool's own documentation
+is the answer, through Context7 (rule 17). The traps file does not ship with
+this repo — it arrives with `sync-global`, so check it is there rather than
+assuming.
 
 ## Step 8 — The foundations the generator listed
 
@@ -307,7 +307,7 @@ your transcript, and rediscovers the same broken build from scratch. _Measured
 on 2026-08-08: 73 build errors and a pending security fix existed only in a
 session report._
 
-🔴 **Offer it, do not create it unasked.** A fourth document changes how the
+**Offer it, do not create it unasked.** A fourth document changes how the
 project is organised, and that is the owner's call. An unasked-for file that
 nobody adopts is the empty file that ages, which is the thing this harness is
 against.
@@ -319,29 +319,29 @@ avoids on purpose.
 
 ## Step 10 — Leave it uncommitted, and say the rules are not live yet
 
-🔴 **Do not commit.** Leave every change uncommitted, so the owner reviews it
-with `git diff` before it enters the history — this command rewrites text that
-is theirs. Say so in the report: _«uncommitted: review with `git diff`, then
-commit yourself or ask me to»_. Rule 6 still holds for the rest of the work.
+**Do not commit.** Leave every change uncommitted, so the owner reviews it with
+`git diff` before it enters the history — this command rewrites text that is
+theirs. Say so in the report: _«uncommitted: review with `git diff`, then commit
+yourself or ask me to»_. Rule 6 still holds for the rest of the work.
 
-🔴 **Say this out loud at the end.** Both harnesses read agents and commands
-**at session start**, so a file written now is not in effect in the session that
+**Say this out loud at the end.** Both harnesses read agents and commands **at
+session start**, so a file written now is not in effect in the session that
 wrote it. Tell the owner to restart before relying on any of it.
 
 ## Output
 
 Report what happened, and be specific about what did not:
 
-🔴 **Follow the template below whole, section by section.** "Asked of the owner"
+**Follow the template below whole, section by section.** "Asked of the owner"
 and the rules you **dropped** (under "Changed outside the marks", with the
 reason) belong in the report itself, not only in `AGENTS.md`: the owner reads
 the report to know what moved and what they approved. A section with nothing in
 it says so in one line; it is not left out.
 
-🔴 **What you need from the owner goes FIRST, above everything you did.** A
-request printed under a list of findings is a request nobody acts on — measured
-on 2026-09-08, when the owner read the whole report and asked why the skills
-step had never been mentioned. It had, in the last third.
+**What you need from the owner goes FIRST, above everything you did.** A request
+printed under a list of findings is a request nobody acts on — measured on
+2026-09-08, when the owner read the whole report and asked why the skills step
+had never been mentioned. It had, in the last third.
 
 ```
 ## Init — <project>
@@ -386,13 +386,13 @@ The agents and commands are not live until then.
   "still open".
 - **Outside the marks, write only what this command asks for.** The rest of the
   file belongs to the project.
-- 🔴 **Every change outside the marks is listed, one by one** — in the report
-  and, if the owner asks for a commit, in its body. "Only a blank line changed"
-  after rewriting sections the owner approved is still false: approval is not
-  the same as nothing happening, and the owner reads the report to know what
-  moved in their text. _Measured on 2026-09-17: a run migrated `CLAUDE.md`,
-  rewrote the security section and retired an exception, and reported the
-  outside as unchanged._
+- **Every change outside the marks is listed, one by one** — in the report and,
+  if the owner asks for a commit, in its body. "Only a blank line changed" after
+  rewriting sections the owner approved is still false: approval is not the same
+  as nothing happening, and the owner reads the report to know what moved in
+  their text. _Measured on 2026-09-17: a run migrated `CLAUDE.md`, rewrote the
+  security section and retired an exception, and reported the outside as
+  unchanged._
 - **Report the steps that leave no file too.** A step that produces no artifact
   is the one that gets silently skipped, and the report is written by whoever
   skipped it — so name them explicitly rather than trusting the summary.

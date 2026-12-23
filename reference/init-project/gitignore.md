@@ -9,9 +9,9 @@ The generator asked **git** — not the `.gitignore` — which of the files it i
 about to create fall under an ignore pattern, and printed the pattern with its
 line. **Act on it before `--apply`.**
 
-🔴 **This is the quietest of the failures.** The file lands here, so nothing
-breaks and nobody suspects; on the next clone it is simply absent, with no error
-on either side. _Measured on a real repo on 2026-09-08: the generator reported
+**This is the quietest of the failures.** The file lands here, so nothing breaks
+and nobody suspects; on the next clone it is simply absent, with no error on
+either side. _Measured on a real repo on 2026-09-08: the generator reported
 writing `CLAUDE.md` and `git status` never listed it._
 
 ⚠️ **What an absent `CLAUDE.md` costs has shrunk, and not to zero.** Claude Code
@@ -34,11 +34,11 @@ such fallback.
 | keep it local         | **respect it.** Apply as is, and note in the harness that these files do not travel                 |
 | the pattern is needed | propose **narrowing** it (`docs/build/` rather than `docs/`) instead of deleting it                 |
 
-🔴 **A "no" is a legitimate answer, not an obstacle to work around.** Wanting
-the harness only on the machine it is written on is a real case — and a public
-repo whose owner keeps their `CLAUDE.md` out of it is another. Do not ask twice
-in the same session, and do not apply it anyway.
+**A "no" is a legitimate answer, not an obstacle to work around.** Wanting the
+harness only on the machine it is written on is a real case — and a public repo
+whose owner keeps their `CLAUDE.md` out of it is another. Do not ask twice in
+the same session, and do not apply it anyway.
 
-🔴 **Never edit a `.gitignore` without being told to in that exact exchange.** A
+**Never edit a `.gitignore` without being told to in that exact exchange.** A
 general permission to run this command is not permission to change what someone
 else's repo publishes.

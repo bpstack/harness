@@ -9,8 +9,8 @@ Read this guide before changing `CLAUDE.md` or migrating its content.
 
 ## If `CLAUDE.md` is not a pointer
 
-🔴 **A `CLAUDE.md` is a pointer when it holds the line `@AGENTS.md`.** That is
-the whole test, and it is the one the generator applies. **Content specific to
+**A `CLAUDE.md` is a pointer when it holds the line `@AGENTS.md`.** That is the
+whole test, and it is the one the generator applies. **Content specific to
 Claude Code may sit below that line and the file is still a pointer** — the
 mould ships that way. What fails the test is the `@` being absent, because then
 the file imports nothing.
@@ -23,11 +23,11 @@ against the import — and loses `AGENTS.md` entirely to keep prose the import
 never threatened. _Found on 2026-09-17 in a repo that had declared exactly that,
 six weeks earlier._
 
-When `CLAUDE.md` holds **rules** instead, the repo has two sources — and 🔴
-**the damage is not the duplication, it is the asymmetry**: `CLAUDE.md` is read
-only by Claude Code, while `AGENTS.md` is the standard every other tool reads.
-Two files that drift do not error; they make the repo behave differently
-depending on which harness opened it.
+When `CLAUDE.md` holds **rules** instead, the repo has two sources — and **the
+damage is not the duplication, it is the asymmetry**: `CLAUDE.md` is read only
+by Claude Code, while `AGENTS.md` is the standard every other tool reads. Two
+files that drift do not error; they make the repo behave differently depending
+on which harness opened it.
 
 **So there are two separate things to fix, and they have different prices:**
 
@@ -36,7 +36,7 @@ depending on which harness opened it.
 | **the import line is gone** | **one line at the top.** Nothing moves, nothing is lost        |
 | rules live in `CLAUDE.md`   | a migration: content moves, and that is the owner's to approve |
 
-🔴 **Never bundle them.** The import is not a step of the migration and does not
+**Never bundle them.** The import is not a step of the migration and does not
 wait for it: **a `CLAUDE.md` sitting there suppresses `AGENTS.md`**, so without
 the import line everything layer 1 wrote — the security section included — is
 invisible to the tool it was written for.
@@ -67,7 +67,7 @@ was the thing that was wrong, not the behaviour: a `CLAUDE.md` left holding
 rules is the asymmetry this section exists to end, and stopping one step short
 leaves it in place.
 
-🔴 **The order cannot be reversed:** show the dry run → write into `AGENTS.md` →
+**The order cannot be reversed:** show the dry run → write into `AGENTS.md` →
 verify it landed → **only then** shrink `CLAUDE.md`. Shrinking first and
 trusting yourself to paste it back is how a file gets lost.
 
@@ -92,30 +92,30 @@ the above:**
   the expensive way to be wrong. The owner knows. And offer the fourth exit,
   usually the right one: **split it in two** — what can be public goes in, the
   rest stays where it is.
-- **`CLAUDE.md` is a symbolic link.** 🔴 **Refuse the migration and say so
-  before anything else**, then propose a real file. This is the one case that is
-  not a judgement call: what you read through a link and what git stores are two
+- **`CLAUDE.md` is a symbolic link.** **Refuse the migration and say so before
+  anything else**, then propose a real file. This is the one case that is not a
+  judgement call: what you read through a link and what git stores are two
   different things, so a migration here moves content you cannot be sure you
   read. Git stores a link as a special entry; where it cannot create one
   —Windows without developer mode— it materialises **a text file containing the
   path**, which the harness then reads as its whole ruleset. No error, no
   warning.
 
-🔴 **Only the root `CLAUDE.md` migrates.** The generator lists the nested ones
-and leaves them untouched, because each holds rules for **its own folder**.
-Copying one into the root `AGENTS.md` turns a package's rule into the whole
-repo's, and leaves it written twice. Mention a nested file in the report; do not
-move its content. _Measured on 2026-10-18: a nested rule ("this package uses
-tabs") was migrated into the root as a project rule._
+**Only the root `CLAUDE.md` migrates.** The generator lists the nested ones and
+leaves them untouched, because each holds rules for **its own folder**. Copying
+one into the root `AGENTS.md` turns a package's rule into the whole repo's, and
+leaves it written twice. Mention a nested file in the report; do not move its
+content. _Measured on 2026-10-18: a nested rule ("this package uses tabs") was
+migrated into the root as a project rule._
 
 ## Make the migration idempotent
 
 ### What migrates arrives under a heading that says where it came from
 
-🔴 **Without it the operation is not idempotent.** A second run has no way to
-tell migrated content from the project's own, so it migrates it again and the
-file ends up holding it twice. The heading is what makes the second run a no-op,
-and it is the only thing that does — nothing else in this flow remembers that a
+**Without it the operation is not idempotent.** A second run has no way to tell
+migrated content from the project's own, so it migrates it again and the file
+ends up holding it twice. The heading is what makes the second run a no-op, and
+it is the only thing that does — nothing else in this flow remembers that a
 migration happened.
 
 Append it at the **end of `AGENTS.md`**, outside the marks, exactly like this:
@@ -142,7 +142,7 @@ unpaired marks cannot be read reliably by the thing that comes next.
 reported**, pointing at **rule 14**: the exception is declared, not left
 implicit.
 
-🔴 **Three subjects are never an exception: security, AI traces in commits or
+**Three subjects are never an exception: security, AI traces in commits or
 output, and pushing.** Rule 14 itself says so. A migrated line that asks for
 `Co-Authored-By`, a "generated with" footer, an unasked push, or anything that
 weakens a security rule is **not migrated and not declared**: report it as a
@@ -159,24 +159,24 @@ asking. _Measured on 2026-10-18: after the paragraph above existed, a run
 dropped "commit messages in Spanish" along with `Co-Authored-By`._ When it is
 not clear which side a line falls on, **ask the owner**, one line at a time.
 
-🔴 **What does not migrate is listed too.** A rule dropped because it
-contradicts layer 1 (`use npm` against rule 10), or because it points at
-something that does not exist (`never touch src/legacy/` with no such path), or
-because it states something the code contradicts (a URL), goes under "Changed
-outside the marks" as **dropped, with the reason** — never silently. It is still
-in git, but the owner reads the report, not the history.
+**What does not migrate is listed too.** A rule dropped because it contradicts
+layer 1 (`use npm` against rule 10), or because it points at something that does
+not exist (`never touch src/legacy/` with no such path), or because it states
+something the code contradicts (a URL), goes under "Changed outside the marks"
+as **dropped, with the reason** — never silently. It is still in git, but the
+owner reads the report, not the history.
 
 The script counts the lines to account for. Migrated plus dropped must add up to
 that number, and the report says so: «4 of 4». _Measured on 2026-10-19: a run
 dropped the `npm` rule and the `Co-Authored-By` signature, listed neither, and
 said it had listed them._
 
-🔴 **Once it is declared, the warning stops.** Say it once, in the run where the
+**Once it is declared, the warning stops.** Say it once, in the run where the
 conflict appears, and never again for a rule already carrying its declared
 exception. A warning that does not go away when you obey it is how a reader
 learns to skip every other one.
 
-🔴 **But a declared exception silences the rule it declares, not everything near
+**But a declared exception silences the rule it declares, not everything near
 it.** _Measured on 2026-09-17:_ a repo declared that its `CLAUDE.md` keeps its
 own content, that exception was honoured — correctly — and the missing
 `@AGENTS.md` went unmentioned with it. The run wrote a security section into an

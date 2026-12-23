@@ -12,9 +12,9 @@
 > the final version alone.
 >
 > The **why** lives here; the current state lives in `SESSION.md`, if the
-> project has one. 🔴 **Deliberately not linked:** that file is **not created
-> with this one** — it is offered separately and the project may not want it —
-> so a link would be born broken.
+> project has one. **Deliberately not linked:** that file is **not created with
+> this one** — it is offered separately and the project may not want it — so a
+> link would be born broken.
 
 ---
 
@@ -30,7 +30,7 @@
      was created. **Nothing rewrites it**: it is not a managed block, so
      edit it freely, or delete it once the habit is yours.
 
-  🔴 IT IS BORN `🔶 proposed`. Only the owner moves it to `✅ accepted`.
+  IT IS BORN `🔶 proposed`. Only the owner moves it to `✅ accepted`.
   Writing "decided" over your own conclusion is the specific failure this rule
   came from.
 
@@ -49,7 +49,7 @@
   NOTHING CHECKS THIS FORMAT. `Decision`, `Reason` and `Rejected` are GUIDANCE:
   they are asked for because they are what gives the entry value in six months.
 
-  🔴 THE STATUS GOES IN ITS FIELD, NOT APPENDED TO THE TITLE. This file is born
+  THE STATUS GOES IN ITS FIELD, NOT APPENDED TO THE TITLE. This file is born
   without a real example on purpose — a fake one invites leaving it there — so
   the format is stated here or it gets guessed, and a guessed status ends up as
   a title suffix.

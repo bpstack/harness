@@ -8,24 +8,24 @@
 If the report says **`Foundations missing`**, these findings concern whether the
 project can work at all, not the file just written.
 
-🔴 **Report, then ask — and do what is authorised.** Rule 4 says the AI
+**Report, then ask — and do what is authorised.** Rule 4 says the AI
 **proposes** and the owner decides. Reporting and going quiet is a weaker
 reading: it leaves the owner the decision **and the duty to remember it**, and a
 report dies with the session. So this step ends with a question, not a list.
 
 **Ask them together, in one block, and say what each would take:**
 
-| Missing             | How it is offered                                                   |
-| ------------------- | ------------------------------------------------------------------- |
-| `.gitattributes`    | ✅ **directly** — fixed content, two lines, **only if absent**      |
-| `.nvmrc`            | ⚠️ **ask which major** — never deduced, never inherited             |
-| `packageManager`    | ⚠️ **ask** — and it edits their `package.json`                      |
-| `verify`            | 🔴 **not offered** — see below: the candidates have to be run first |
-| CI from the mould   | ✅ **last of all** — it needs the three above, or it is born red    |
-| `minimumReleaseAge` | ⚠️ **ask the value** — never deduced; `traps.md` says what it does  |
-| pnpm placeholder    | ⚠️ **ask, per dependency**, whether its build script may run        |
+| Missing             | How it is offered                                                  |
+| ------------------- | ------------------------------------------------------------------ |
+| `.gitattributes`    | ✅ **directly** — fixed content, two lines, **only if absent**     |
+| `.nvmrc`            | ⚠️ **ask which major** — never deduced, never inherited            |
+| `packageManager`    | ⚠️ **ask** — and it edits their `package.json`                     |
+| `verify`            | **not offered** — see below: the candidates have to be run first   |
+| CI from the mould   | ✅ **last of all** — it needs the three above, or it is born red   |
+| `minimumReleaseAge` | ⚠️ **ask the value** — never deduced; `traps.md` says what it does |
+| pnpm placeholder    | ⚠️ **ask, per dependency**, whether its build script may run       |
 
-🔴 **Nothing is written without being told to in that exchange**, a "no" is a
+**Nothing is written without being told to in that exchange**, a "no" is a
 legitimate answer and is not asked twice, and **what is not authorised goes to
 `docs/SESSION.md`** — not to the report, which nobody reads again.
 
@@ -67,9 +67,9 @@ A candidate that comes out red stays out **and is declared as a written
 exception**: a `verify` born red is ignored from day one, and so is the CI built
 on it.
 
-🔴 **So what is offered here is running the candidates, never writing the
-script.** No detector can know which of them checks anything without executing
-it, and a `verify` born green that verifies nothing is worse than none.
+**So what is offered here is running the candidates, never writing the script.**
+No detector can know which of them checks anything without executing it, and a
+`verify` born green that verifies nothing is worse than none.
 
 ⏱️ **And the CI goes last, after the three it depends on.** It reads `.nvmrc`,
 takes its pnpm from `packageManager` and calls `pnpm run verify`: without those

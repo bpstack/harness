@@ -17,9 +17,9 @@ writes the blocks; your job is the file it leaves behind. A repo without one is
 not harnessed yet: that is `/init-project`, once. Neither command touches the
 harness itself.
 
-🔴 **The script finishing is not the job finishing.** On a graft it puts a
-second set of rules next to the project's own, and those two have never met.
-That reconciliation is this command.
+**The script finishing is not the job finishing.** On a graft it puts a second
+set of rules next to the project's own, and those two have never met. That
+reconciliation is this command.
 
 📌 **Asked to take the harness out instead?** Steps 0 and 1 still apply; then go
 to [Taking it out](#taking-it-out) and skip the rest.
@@ -30,7 +30,7 @@ Run `node -v` before anything else. The script is a Node script, and a session
 does not get its Node from the project but from the terminal that launched it
 (rule 9).
 
-🔴 **If it fails, stop.** The first line of your reply is: _«No Node in this
+**If it fails, stop.** The first line of your reply is: _«No Node in this
 session: the script cannot run. Start the agent from a terminal that already has
 Node, and run this again.»_ Then nothing else: no step below, no other tool in
 its place (`pnpm`, `npx`), and **no file written by hand** to stand in for what
@@ -63,7 +63,7 @@ you do next depends on which**:
 | ----------------- | ---------------------------------------------------------- | ------------- |
 | `already current` | the blocks match what the harness has                      | nothing to do |
 | `update`          | the file already had marks; their contents were refreshed  | no            |
-| `graft`           | the file had **no marks**: layer 1 went in under the title | 🔴 **yes**    |
+| `graft`           | the file had **no marks**: layer 1 went in under the title | **yes**       |
 
 Then apply:
 
@@ -110,8 +110,8 @@ project's own declared exceptions.
 
 **3 · On a contradiction, the project wins** — it knows its own code — and the
 displaced layer-1 rule becomes a declared exception with its reason. Otherwise
-the harness is a steamroller. 🔴 **Cite the displaced rule by its text, not only
-by its number.** Numbers move when the layer gains or loses a rule, and an
+the harness is a steamroller. **Cite the displaced rule by its text, not only by
+its number.** Numbers move when the layer gains or loses a rule, and an
 exception pointing at the wrong one is worse than none.
 
 **How to run the pass.** Classify every rule in the layer-1 block against what
@@ -137,7 +137,7 @@ than assuming the reader will notice which one wins.
 
 ## Step 4 — The two files the layers name and this command never writes
 
-🔴 **A repo can be harnessed and still be half-installed.** The layers you just
+**A repo can be harnessed and still be half-installed.** The layers you just
 wrote cite two files that this command never creates — only `/init-project`
 does. So a project that was only ever propagated can lack both.
 
@@ -172,10 +172,10 @@ underneath it moves.
   of them valid numbers now meaning something else, one cut away. A check that
   only caught the high number would have found **one of five**.
 
-🔴 **You report. You do not rewrite.** That sentence is outside the marks, so it
-is the project's, and rule 1 of step 3 holds: **the owner deletes their own
-line.** What you offer is the replacement text, quoted — and, since the number
-is what broke, **offer the rule by its words, not by a new number.**
+**You report. You do not rewrite.** That sentence is outside the marks, so it is
+the project's, and rule 1 of step 3 holds: **the owner deletes their own line.**
+What you offer is the replacement text, quoted — and, since the number is what
+broke, **offer the rule by its words, not by a new number.**
 
 ## Step 5 — Verify, and report the foundations you meet on the way
 
@@ -192,12 +192,12 @@ nothing. If it prints `Foundations: N of M missing`, open
 it. 📌 **A missing foundation is a finding, not a contradiction:** it goes in
 its own section of the report, not in the reconciliation counts.
 
-🔴 **Do not commit.** Leave every change uncommitted, so the owner reviews it
-with `git diff` before it enters the history — this command rewrites text that
-is theirs. Say so in the report: _«uncommitted: review with `git diff`, then
-commit yourself or ask me to»_. Rule 6 still holds for the rest of the work.
+**Do not commit.** Leave every change uncommitted, so the owner reviews it with
+`git diff` before it enters the history — this command rewrites text that is
+theirs. Say so in the report: _«uncommitted: review with `git diff`, then commit
+yourself or ask me to»_. Rule 6 still holds for the rest of the work.
 
-🔴 **The rules are not live in this session.** Both harnesses read agents and
+**The rules are not live in this session.** Both harnesses read agents and
 commands at session start, so what was just written applies from the next
 restart. Say so at the end.
 

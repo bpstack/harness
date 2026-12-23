@@ -20,9 +20,9 @@ bash-allow:
 Find dead code and report it. **You never delete or edit a file.** Scope:
 `$ARGUMENTS` (a folder or a pattern); if empty, the whole project.
 
-🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. A command is pre-approved by how it is
-written, so anything added to it may stop to ask for permission.
+**Run each command on its own** — no `|`, `&&` or `cd` in front — and a package
+script as `pnpm run <name>`. A command is pre-approved by how it is written, so
+anything added to it may stop to ask for permission.
 
 ## Step 1 — Run each language's own tools
 
