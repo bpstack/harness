@@ -1,7 +1,7 @@
 # DECISIONS — why things are the way they are
 
 <!-- template-only: The template each project's docs/DECISIONS.md is written
-     from. Copied with the header, and with the example entry deleted. -->
+     from. Copied with the header and the placeholder entry, to fill in. -->
 
 > **What it answers:** why it is like this. · **Who reads it:** whoever doubts a
 > decision, deliberately — not every session. · **How it is pruned:** it is not.
@@ -21,7 +21,6 @@
 ## ADR-001 — {{Title in one line, stated as a fact}}
 
 - **Status:** 🔶 proposed ({{YYYY-MM-DD}})
-- **Date:** {{YYYY-MM-DD}}
 - **Decision:** {{what is done, plainly}}
 - **Reason:** {{the evidence or the incident behind it — not a preference}}
 - **Rejected:** {{the real alternative and why it lost. If there was none,
@@ -47,18 +46,13 @@
       - **Reason:** …
       - **Rejected:** … (only if there was a real alternative)
 
-  WHAT IS CHECKED AND WHAT IS NOT, said out loud so nobody manufactures
-  violations: ONLY `Status` is machine-checked. `Decision`, `Reason` and
-  `Rejected` are GUIDANCE — an entry without them breaks nothing. They are
-  asked for because they are what gives the entry value in six months, but
-  their presence cannot be verified: a `Reason:` full of filler would pass any
-  test, so checking it would grant false rigour.
+  NOTHING CHECKS THIS FORMAT. `Decision`, `Reason` and `Rejected` are GUIDANCE:
+  they are asked for because they are what gives the entry value in six months.
 
   🔴 THE STATUS GOES IN ITS FIELD, NOT APPENDED TO THE TITLE. This file is born
   without a real example on purpose — a fake one invites leaving it there — so
-  the format is stated here or it gets guessed. Guessed, the status ends up as
-  a title suffix: the file looks right and a check looking for the field goes
-  red.
+  the format is stated here or it gets guessed, and a guessed status ends up as
+  a title suffix.
 
   WHEN TO WRITE ONE: when the answer to "why is it like this?" is not visible
   in the code. If it is visible, no entry is needed.

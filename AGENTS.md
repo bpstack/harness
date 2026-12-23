@@ -1,12 +1,13 @@
 # AGENTS.md — harness
 
-The starting harness a new repo gets scaffolded with: the rules, the stack
-modules, the moulds and the generator that writes a project's first `AGENTS.md`.
-It is applied to itself — the block below was written by its own `init-project`.
+The starting harness a new repo gets scaffolded with: the rules, the moulds and
+the generator that writes a project's first `AGENTS.md`. It is applied to
+itself, by hand: the generator refuses to run on this repo.
 
 > **What it is not.** It is not a project template and it does not generate
-> code. It writes and maintains **one file per project**, and touches nothing
-> outside its own markers.
+> code. It maintains **one block per project**, inside its own markers in
+> `AGENTS.md`, and creates `CLAUDE.md` and `docs/DECISIONS.md` only where they
+> are missing.
 
 ## Commands
 
