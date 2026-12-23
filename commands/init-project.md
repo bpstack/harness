@@ -78,6 +78,11 @@ they do on a first write.
 Do not write about the project from the output alone. Read the entry point, the
 package manifest, and enough of the source to say what this project **is**.
 
+**Do not open `.env` or any other secret file, and exclude them from every
+search** (`grep`, `rg`, the search tool): what you read or print enters the
+conversation, and rule 3 is not live yet in this session. `.env.example` is the
+one to read.
+
 **Anything you cannot support from the code, you ask about.** A confident
 sentence you invented is worse than nothing written: an absence is visibly
 unfinished.
