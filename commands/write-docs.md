@@ -18,8 +18,8 @@ Write documentation that follows **this project's** conventions. Scope:
 `$ARGUMENTS` (a file, a module or a topic).
 
 🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. The tool allows a command by how it is
-written, so anything added to it is refused.
+package script as `pnpm run <name>`. A command is pre-approved by how it is
+written, so anything added to it may stop to ask for permission.
 
 ## Step 1 — Where it goes
 
@@ -43,8 +43,8 @@ Drop anything that fails one of these. Most "missing documentation" goes here.
 - **The code or `git log` already tells it.** File lists, dependency dumps and
   narrated history go stale and nobody reads them.
 - **It is hypothetical.** Document what exists, not what is planned.
-- **It takes more than four lines.** Then it gets its own file, and the main
-  document keeps the statement and a link.
+- **It takes more than four lines in `AGENTS.md`.** Propose its own file, and
+  keep the statement and a link there.
 
 ## Step 3 — Write it
 

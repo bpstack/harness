@@ -86,6 +86,11 @@ nobody can regenerate, and the reason this command proposes rather than edits.
 Leaving the generic rules stapled next to the project's specific ones is how a
 document stops being read. **Three rules, and they are not negotiable.**
 
+**Do not open `.env` or any other secret file, and exclude them from every
+search** (`grep`, `rg`, the search tool): what you read or print enters the
+conversation, and rule 3 is not live yet in this session. `.env.example` is the
+one to read.
+
 **1 · Only one of the copies can be deleted, and it is not the generic one.**
 The copy inside the marks is replaced wholesale by the next propagation, so
 deleting it there is undone without warning. **The project's own line, outside

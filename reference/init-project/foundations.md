@@ -6,8 +6,7 @@
 > no longer reports or acts on project foundations.
 
 If the report says **`Foundations missing`**, these findings concern whether the
-project can work at all, not the file just written. Layer 1 demands four of
-these foundations. Work through them **one at a time**.
+project can work at all, not the file just written.
 
 🔴 **Report, then ask — and do what is authorised.** Rule 4 says the AI
 **proposes** and the owner decides. Reporting and going quiet is a weaker

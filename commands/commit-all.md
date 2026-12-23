@@ -19,8 +19,8 @@ Turn the pending changes into clean commits. Extra context for the messages:
 `$ARGUMENTS`.
 
 🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. The tool allows a command by how it is
-written, so anything added to it is refused.
+package script as `pnpm run <name>`. A command is pre-approved by how it is
+written, so anything added to it may stop to ask for permission.
 
 ## Step 1 — What is pending
 

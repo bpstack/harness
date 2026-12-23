@@ -27,8 +27,8 @@ write.** Run the steps in order, for every language the project has
 (`package.json`, `go.mod`, `Cargo.toml`, `pyproject.toml` / `requirements.txt`).
 
 🔴 **Run each command on its own** — no `|`, `&&` or `cd` in front — and a
-package script as `pnpm run <name>`. The tool allows a command by how it is
-written, so anything added to it is refused.
+package script as `pnpm run <name>`. A command is pre-approved by how it is
+written, so anything added to it may stop to ask for permission.
 
 ## Step 1 — The right Node, in a JS project
 
