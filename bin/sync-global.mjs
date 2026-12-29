@@ -111,62 +111,6 @@ export function foreignNotice(foreign, folder) {
   );
 }
 
-const slashes = (path) => path.replaceAll('\\', '/');
-// The home with forward slashes and no trailing one, ready to prefix a path.
-const homeRoot = (home) => slashes(home).replace(/\/+$/, '');
-
-// opencode V2 wildcards match the whole value: `*` is any run of characters,
-// `/` included, and `?` exactly one. Case is ignored as on Windows; elsewhere
-// that can only take an entry differing in case for a match, never invent a
-// notice.
-const wildcard = (pattern, value) =>
-  new RegExp(
-    `^${pattern
-      .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-      .replaceAll('*', '.*')
-      .replaceAll('?', '.')}$`,
-    'i',
-  ).test(value);
-
-// 🔴 `~/.claude/CLAUDE.md`, the user-level memory, from opencode's side. V1
-// loaded it as global rules whenever `~/.config/opencode/AGENTS.md` did not
-// exist; V2 recognises `AGENTS.md` only, and reads that one plus whatever
-// `instructions` lists. So a machine that moves to V2 loses those rules in
-// opencode **without a word**, while Claude Code keeps loading them.
-//
-// Silent when `instructions` already names it. An entry counts the way V2
-// resolves it: `~/` from the home, an absolute path as written, a glob as a
-// glob. A relative entry is searched from the workspace up, never in the home,
-// so it does not count. Globs are matched with V2's permission wildcard, a
-// little more generous than a file glob: at worst that misses a notice, it
-// never invents one.
-//
-// ⚠️ Reported, never written (ADR-021): `opencode.json` is the owner's.
-export function opencodeMemory(present, config, home) {
-  if (!present || config === null) return null;
-  const root = homeRoot(home);
-  const file = `${root}/.claude/CLAUDE.md`;
-  const listed =
-    Array.isArray(config.instructions) &&
-    config.instructions.some(
-      (entry) =>
-        typeof entry === 'string' &&
-        wildcard(
-          slashes(entry).replace(/^~(?=\/)/, () => root),
-          file,
-        ),
-    );
-  if (listed) return null;
-  return (
-    '📌 opencode V2 does not load that `CLAUDE.md`: it reads ' +
-    '`~/.config/opencode/AGENTS.md` and what `instructions` lists in ' +
-    '`opencode.json`, and that list does not name it. V1 loaded it as a ' +
-    'fallback when there was no `~/.config/opencode/AGENTS.md`. For V2 to ' +
-    'follow those rules too, add `"instructions": ["~/.claude/CLAUDE.md"]`. ' +
-    'This harness does not write that file.'
-  );
-}
-
 export function parseArgs(argv) {
   const at = argv.indexOf('--dest');
   return {
@@ -344,28 +288,6 @@ export function planSync({
       }
     }
   }
-
-  // An `opencode.json` that is absent, or unreadable, answers the same as one
-  // that does not list the file: the notice is about what the agent will load,
-  // not about whose fault it is.
-  const readJson = (file) => {
-    try {
-      return JSON.parse(readFileSync(file, 'utf8'));
-    } catch {
-      return {};
-    }
-  };
-
-  // The user-level memory, which opencode V2 may not load.
-  const memory = existsSync(join(dest, '.claude', 'CLAUDE.md'));
-
-  // Only where opencode is actually being written to: telling a Claude-only
-  // machine to edit a config it does not have is the noise this file avoids.
-  const opencode = targets.includes('opencode')
-    ? readJson(join(dest, '.config', 'opencode', 'opencode.json'))
-    : null;
-  const unloaded = opencodeMemory(memory, opencode, dest);
-  if (unloaded) foreign.push(unloaded);
 
   return { writes, prunes, collisions, warnings, foreign };
 }
