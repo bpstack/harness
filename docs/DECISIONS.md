@@ -1146,7 +1146,7 @@
 
 ## ADR-052 — The `@AGENTS.md` import stays for one reason: another `CLAUDE.md` can hide `AGENTS.md`
 
-- **Status:** 🔶 proposed (2026-12-29)
+- **Status:** ✅ accepted (2026-12-29)
 - **Revises:** ADR-035 — the decision is unchanged; most of its reasons expired.
 - **Decision:** `/init-project` keeps writing the one-line `CLAUDE.md`. The
   harness gives one reason for it: a `CLAUDE.local.md`, or a `CLAUDE.md` in a
