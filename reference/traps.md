@@ -155,16 +155,15 @@ Two shapes bite, and neither is in the repo's own diff:
 `~/.claude/CLAUDE.md` and managed instructions do **not** count; those keep
 loading alongside `AGENTS.md`.
 
-**How to tell**, because the usual check does not work here: an `AGENTS.md` read
-natively is **not** listed by `/memory` or under **Memory files** in `/context`,
-so that list cannot confirm it. What confirms it is the line an interactive
-session prints at start — `no CLAUDE.md found; AGENTS.md loaded: <path>` — and
-its **absence** is the signal. The fix is an `@AGENTS.md` import inside whatever
+**How to tell:** run `/context all` and look for `AGENTS.md` under **Memory
+files**; if it is not there, it did not load. Before v2.1.280 a natively read
+one was not listed. The fix is an `@AGENTS.md` import inside whatever
 `CLAUDE.md` is shadowing it.
 
 _Trigger: Claude Code v2.1.277 or later, any project whose instructions live in
 `AGENTS.md`. Measured on 2026-09-21 with v2.1.278: a folder holding only an
 `AGENTS.md` answered a question from it; a one-line `CLAUDE.local.md` about tabs
 added beside it turned the same answer to `NONE`, and so did a one-line
-`CLAUDE.md` placed one directory above. Leaves if the default **Project
+`CLAUDE.md` placed one directory above. Same result on 2026-12-29 with v2.1.358,
+where `/context all` lists the file. Leaves if the default **Project
 instructions** value stops being `claude-md-or-agents-md`._

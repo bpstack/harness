@@ -17,11 +17,10 @@ writing `CLAUDE.md` and `git status` never listed it._
 ⚠️ **What an absent `CLAUDE.md` costs has shrunk, and not to zero.** Claude Code
 reads `AGENTS.md` on its own from **v2.1.277**, so a clone that lacks
 `CLAUDE.md` entirely is read correctly on a current version — an absent file is
-the one case the native path covers. What it does not cover is the sessions that
-cannot use it: a version below that, a provider that fetches no feature flags
-such as Bedrock, telemetry off, hooks disabled. There the clone reads no harness
-at all, and nothing says so. `docs/DECISIONS.md` under an ignore pattern has no
-such fallback.
+the one case the native path covers. What it does not cover is a version below
+that, or a clone with a `CLAUDE.local.md`, or under a folder with a `CLAUDE.md`.
+There it reads no harness at all, and nothing says so. `docs/DECISIONS.md` under
+an ignore pattern has no such fallback.
 
 **Ask the owner, with the exact line in front of them:**
 

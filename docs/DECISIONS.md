@@ -729,6 +729,8 @@
 ## ADR-035 — The `@AGENTS.md` import stays, and it is the `CLAUDE.md` beside it that makes it necessary
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-052 — the decision stands; of its reasons, only the
+  `CLAUDE.md` that hides `AGENTS.md` still holds.
 - **Date:** 2026-09-21
 - **Revises:** ADR-023 — the decision is unchanged; its reason no longer holds
   as written.
@@ -1141,6 +1143,22 @@
   work to them pays — an earlier attempt, never merged — because the data gave
   no case where an agent found more than the session; removing `security` with
   them — it is the only prompt that opens the ASVS sheets while working.
+
+## ADR-052 — The `@AGENTS.md` import stays for one reason: another `CLAUDE.md` can hide `AGENTS.md`
+
+- **Status:** 🔶 proposed (2026-12-29)
+- **Revises:** ADR-035 — the decision is unchanged; most of its reasons expired.
+- **Decision:** `/init-project` keeps writing the one-line `CLAUDE.md`. The
+  harness gives one reason for it: a `CLAUDE.local.md`, or a `CLAUDE.md` in a
+  folder above, switches off the native reading of `AGENTS.md` without a word,
+  and the import keeps it loading. It no longer cites Bedrock, telemetry,
+  disabled hooks or `/context`.
+- **Reason:** Measured on 2026-12-29 with Claude Code v2.1.358, in throwaway
+  repos. `AGENTS.md` alone was read, also with telemetry off and with
+  `disableAllHooks`, and `/context all` listed it. A `CLAUDE.local.md` beside
+  it, or a `CLAUDE.md` one folder above, hid it; adding the import brought it
+  back in both. Bedrock was not measured: the docs say it works from v2.1.281.
+- **Source:** <https://code.claude.com/docs/en/memory>, read 2026-12-29.
 
 <!-- Guidance, copied from the harness's DECISIONS template when this file
      was created. **Nothing rewrites it**: it is not a managed block, so

@@ -447,25 +447,24 @@ Evidence: ${manager.evidence}. Nothing was written.`,
   const layerViolations = settled.violation ? [settled] : [];
   const layerAction = settled.action;
 
-  // The pointer is written because it is the only shape that works in every
-  // session, not because `AGENTS.md` is unreadable without it.
+  // The pointer is written because another `CLAUDE.md` can hide `AGENTS.md`, not
+  // because `AGENTS.md` is unreadable without it.
   //
   // ⚠️ The measurement this used to cite — 2026-09-06, a folder holding only an
   // `AGENTS.md` loading none of it — **was overtaken by the tool**. Re-measured
   // on 2026-09-21 with Claude Code v2.1.278: the same folder answers from its
   // `AGENTS.md`. Native reading arrived in v2.1.277, and it applies only where
   // no `CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above
-  // it. See ADR-035; a dated measurement is not a permanent fact.
+  // it. See ADR-052; a dated measurement is not a permanent fact.
   const pointer = join(dir, 'CLAUDE.md');
   const decisions = join(dir, 'docs', 'DECISIONS.md');
   const pointerNeeded = !existsSync(pointer);
   if (pointerNeeded) {
     notices.push(
       'writing `CLAUDE.md` too: one line importing `AGENTS.md`. Claude Code ' +
-        'reads `AGENTS.md` on its own from v2.1.277, so this is insurance, ' +
-        'not the only way in: it is what carries the file in the sessions ' +
-        'that cannot (an older version, Bedrock, telemetry off, hooks ' +
-        'disabled), and what makes the load checkable in `/context`.',
+        'reads `AGENTS.md` on its own from v2.1.277, but a `CLAUDE.local.md`, ' +
+        'or a `CLAUDE.md` in a folder above, switches that off without a ' +
+        'word. The import keeps it loading.',
     );
   }
 
