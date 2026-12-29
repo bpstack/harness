@@ -141,10 +141,10 @@ than assuming the reader will notice which one wins.
 wrote cite two files that this command never creates — only `/init-project`
 does. So a project that was only ever propagated can lack both.
 
-| Missing             | Why it matters                                                                                                                                                                                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CLAUDE.md`         | the `@AGENTS.md` import. Claude Code reads `AGENTS.md` on its own from **v2.1.277**, so this is no longer all-or-nothing — but the sessions that cannot (older versions, Bedrock, telemetry off, hooks disabled) then read nothing, and a natively read file is not listed in `/context` |
-| `docs/DECISIONS.md` | rule 13, which the layers point at. A rule citing a file that does not exist teaches that the citations are decoration                                                                                                                                                                   |
+| Missing             | Why it matters                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`         | the `@AGENTS.md` import. Claude Code reads `AGENTS.md` on its own from **v2.1.277**, but a `CLAUDE.local.md`, or a `CLAUDE.md` in a folder above, switches that off without a word |
+| `docs/DECISIONS.md` | rule 13, which the layers point at. A rule citing a file that does not exist teaches that the citations are decoration                                                             |
 
 The script names them if they are absent. **Offer them; do not write them.**
 Updating a block the repo already had is one thing — adding files to someone

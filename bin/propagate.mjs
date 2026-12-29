@@ -292,10 +292,9 @@ if (process.argv[1] && process.argv[1].endsWith('propagate.mjs')) {
       !existsSync(join(dir, 'CLAUDE.md')) && [
         'CLAUDE.md',
         'the `@AGENTS.md` import. Claude Code reads `AGENTS.md` on its own ' +
-          'from **v2.1.277**, so this is no longer all-or-nothing — but a ' +
-          'session that cannot (an older version, Bedrock, telemetry off, ' +
-          'hooks disabled) then reads none of what was just written, and a ' +
-          'natively read `AGENTS.md` is not listed in `/context` either',
+          'from **v2.1.277**, but a `CLAUDE.local.md`, or a `CLAUDE.md` ' +
+          'in a folder above, switches that off without a word, and then ' +
+          'none of what was just written is read',
       ],
       !existsSync(join(dir, 'docs', 'DECISIONS.md')) && [
         'docs/DECISIONS.md',
