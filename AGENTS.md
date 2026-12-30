@@ -244,9 +244,8 @@ network or handling credentials.
 - `AGENTS.md` — how work is done here (this file)
 - `docs/DECISIONS.md` — why it is the way it is
 - `SECURITY.md` — how a flaw is reported, and what is worth reporting
-- **No `SESSION.md`.** The plan lives in a private folder outside this repo,
-  synced between the owner's machines. It is created the day its row in the
-  table below becomes true, not before
+- `docs/SESSION.md` — where we left off. The wider plan lives in a private
+  folder outside this repo, synced between the owner's machines
 
 **When to create the next one.** Each template is opened when the file is
 created, so the new file arrives with its own rules inside:
@@ -264,5 +263,4 @@ all three, it is not created.
 
 ## State
 
-No state file yet — see the previous section. Until there is one, what a repo
-this size can be asked is `git log --oneline -20`, which does not age.
+[`docs/SESSION.md`](./docs/SESSION.md).
