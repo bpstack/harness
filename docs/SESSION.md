@@ -55,6 +55,9 @@ it, and look again at the issues below.
    - `plan` — gains a deny on `opencode_api`.
 5. Try it for real: a Context7 query from `security`, and `/before-commit` in a
    project, waiting for its report to arrive.
+6. **Overwrite this file the same day**: the installed version, what the real
+   run confirmed or contradicted of the review below, and what is left. The
+   upgrade is not done until then.
 
 ## The 2.7.0 review
 
