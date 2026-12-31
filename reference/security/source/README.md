@@ -10,7 +10,7 @@
   `v5.0.0_release`; `v5.0.0` is a branch, so its content can move)
 - **Downloaded:** 2026-08-19 · **Size:** 105 100 bytes · **Rows:** 345
   requirements (70 L1, 183 L2, 92 L3)
-- **Checked against the tag:** 2026-09-06 — same sha256, nothing to regenerate
+- **Checked against the tag:** 2026-12-31 — same sha256, nothing to regenerate
 - **sha256:** `98c8fe911b9edb403af8ee05d3ce8201ecac2659e313b053890a62847cdcf680`
 - **License:** CC BY-SA 4.0, © 2008-2025 The OWASP Foundation
 
