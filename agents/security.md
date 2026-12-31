@@ -131,7 +131,13 @@ to. Do not invent context. Look for:
   zip-slip, and secrets, tokens or full PII written to logs.
 - **Config & exposure**: open CORS (`*` with credentials), missing rate limiting
   on auth endpoints, debug/dev endpoints reachable in prod, verbose errors
-  leaking internals, obviously vulnerable dependencies added in the diff.
+  leaking internals.
+- **Supply chain**: in manifests, lockfiles and CI workflows — dependencies that
+  are obviously vulnerable or come from an untrusted source, loosened version
+  pins, and workflows that gain permissions or secrets or lose a check.
+- **Error handling**: checks that fail open (an error grants access or lets the
+  request continue), swallowed security errors, and multi-step writes left half
+  done with no rollback.
 
 Skip: code style, naming, performance unless it enables DoS, generic "best
 practice" lectures.
