@@ -15,6 +15,7 @@
 //   · up to date      — same normalized sha256 as the README. Nothing touched.
 //   · changed         — same version, new content: regenerate the 17 indexes
 //                       and stamp date, size, rows and sha in the README.
+//                       Exit 1 on a dry run, 0 once applied.
 //   · newer version   — 🔴 reported, exit 1, never applied. A person decides.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -168,7 +169,7 @@ async function main(argv) {
     `${changed} index file(s) differ.` +
       (apply ? ' Written.' : ' Dry run: nothing written. Add --apply.'),
   );
-  return 0;
+  return apply || offline ? 0 : verdict.exit;
 }
 
 if (process.argv[1] && process.argv[1].endsWith('asvs-update.mjs')) {

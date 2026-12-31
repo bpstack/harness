@@ -7,7 +7,7 @@
 - **Exact URL:**
   <https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv>
 - **Tag:** `v5.0.0` of <https://github.com/OWASP/ASVS> (the git tag is named
-  `v5.0.0_release`; `v5.0.0` resolves as a ref)
+  `v5.0.0_release`; `v5.0.0` is a branch, so its content can move)
 - **Downloaded:** 2026-08-19 · **Size:** 105 100 bytes · **Rows:** 345
   requirements (70 L1, 183 L2, 92 L3)
 - **Checked against the tag:** 2026-09-06 — same sha256, nothing to regenerate
@@ -40,11 +40,11 @@ node bin/asvs-update.mjs --offline   # rebuild the 17 indexes from this CSV
 
 Three outcomes, and only three:
 
-| It finds                        | It does                                 | Exit |
-| ------------------------------- | --------------------------------------- | ---- |
-| Same sha256 as this README      | says "up to date", touches nothing      | 0    |
-| Different sha, **same version** | regenerates the 17 indexes, stamps here | 0    |
-| A **newer OWASP tag**           | 🔴 reports it and **applies nothing**   | 1    |
+| It finds                        | It does                                 | Exit                |
+| ------------------------------- | --------------------------------------- | ------------------- |
+| Same sha256 as this README      | says "up to date", touches nothing      | 0                   |
+| Different sha, **same version** | fails; `--apply` regenerates and stamps | 1; 0 with `--apply` |
+| A **newer OWASP tag**           | 🔴 reports it and **applies nothing**   | 1                   |
 
 **A version change is never automatic.** Ids already cited in earlier reports
 (`v5.0.0-1.2.5`) may vanish or change meaning in 5.1; a silent update would
@@ -68,5 +68,5 @@ they are changed by hand with the tag.
   sha256 differs while the declared version does not.
 - **Hash the normalized content** (strip ` `). The rolling build differed only
   in line endings; a byte hash would report a change that is not there.
-- **The git tag is named `v5.0.0_release`**; `v5.0.0` resolves as a ref, and the
-  version detector reads both forms.
+- **The git tag is named `v5.0.0_release`**; `v5.0.0` is a branch. The version
+  detector reads both forms.

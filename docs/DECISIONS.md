@@ -685,6 +685,8 @@
 ## ADR-033 — A check that time alone can redden runs on a schedule, not on every change
 
 - **Status:** ✅ accepted
+- **Revised by:** ADR-053 — `asvs:check` now exits 1 when the content changed
+  without a version bump. The schedule stands.
 - **Date:** 2026-09-20
 - **Decision:** `asvs:age` leaves `verify` and moves, with `asvs:check`, to a
   scheduled workflow (`.github/workflows/asvs.yml`) that runs monthly and on
@@ -1159,6 +1161,21 @@
   it, or a `CLAUDE.md` one folder above, hid it; adding the import brought it
   back in both. Bedrock was not measured: the docs say it works from v2.1.281.
 - **Source:** <https://code.claude.com/docs/en/memory>, read 2026-12-29.
+
+## ADR-053 — `asvs:check` fails when the ASVS content changes without a version bump
+
+- **Status:** ✅ accepted (2026-12-31)
+- **Revises:** ADR-033 — only the consequence it accepted, that this case was
+  printed and not signalled.
+- **Decision:** `asvs:check` exits 1 when the CSV differs from the recorded
+  sha256, as it already did for a newer version. `asvs:update` regenerates the
+  sheets and exits 0.
+- **Reason:** The URL the sheet is checked against uses `v5.0.0`, which in
+  OWASP's repository is a branch and not a tag, so its content can move. With an
+  exit of 0 the monthly workflow stayed green and the change was only in a log
+  nobody opens.
+- **Rejected:** pointing the URL at the `v5.0.0_release` tag, which would hide
+  corrections OWASP makes on the branch.
 
 <!-- Guidance, copied from the harness's DECISIONS template when this file
      was created. **Nothing rewrites it**: it is not a managed block, so

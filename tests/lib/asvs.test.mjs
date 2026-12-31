@@ -129,6 +129,7 @@ test('the three verdicts: version wins, then current, then changed', () => {
   const changed = decide({ readmeSha: sha256('x'), csvText: 'y', newer: [] });
   assert.equal(changed.kind, 'changed');
   assert.equal(changed.sha, sha256('y'));
+  assert.equal(changed.exit, 1, 'changed content must not pass a check');
 
   const version = decide({
     readmeSha: sha256('x'),

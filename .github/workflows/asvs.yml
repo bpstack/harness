@@ -38,7 +38,7 @@ jobs:
       - run: pnpm run asvs:age
 
       # Network: does the tag's CSV still match the sheet, and has OWASP
-      # published a newer version? It exits 1 only on a newer tag.
+      # published a newer version? Either one exits 1.
       #
       # `always()`: a stale date must not hide the answer to the other
       # question. Both run, both report.
